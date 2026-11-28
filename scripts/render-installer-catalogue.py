@@ -24,7 +24,7 @@ OUTPUT = ROOT / "image" / "calamares" / "modules" / "packagechooser.conf"
 ALLOWED_MATURITIES = {"preview", "supported", "experimental"}
 CHOICE_SCREENSHOTS = {
     "desktop-hyprland": "screenshots/desktop-hyprland.jpg",
-    "desktop-niri": "screenshots/niri-experimental.svg",
+    "desktop-niri": "screenshots/desktop-niri.svg",
 }
 
 
@@ -142,8 +142,8 @@ def recovery_candidate_choices(root: Path, catalogue: dict, desktop_choice: dict
         "name": "HorneroOS Desktop — Recovery candidate (Btrfs snapshots)",
         "description": (
             "Desktop based on HorneroOS Desktop with the opt-in Btrfs snapshot "
-            "stack (snapper) for recovery testing. Preview edition — candidate "
-            "testing only, not a supported release. Requires a Btrfs target; "
+            "stack (snapper) for recovery testing. Candidate testing only — not "
+            "part of the default release. Requires a Btrfs target; "
             "system rollback is not proven yet and is not claimed by choosing "
             "this profile."
         ),
@@ -163,7 +163,7 @@ def recovery_candidate_choices(root: Path, catalogue: dict, desktop_choice: dict
 def gaming_candidate_choices(root: Path, catalogue: dict, desktop_packages: list[str]) -> list[dict]:
     """Gaming specialization choices for a candidate/testing ISO build.
 
-    The Gaming edition itself is `preview` in the canonical catalogue
+    The Gaming edition itself is `supported` in the canonical catalogue
     and is offered by the default render; these specialization items only
     exist when the builder explicitly opts into a candidate build. Each
     specialization resolves through the canonical resolver: Steam is
@@ -187,7 +187,7 @@ def gaming_candidate_choices(root: Path, catalogue: dict, desktop_packages: list
         opt_ins = selection["proprietaryOptInRequired"]
         description = (
             f"Gaming desktop based on HorneroOS Desktop. Profile: {spec['title']}. "
-             "Preview edition — candidate testing only, not a supported release. "
+            "Candidate specialization — testing only, not part of the default release. "
             "No hardware is qualified by choosing this profile."
         )
         if opt_ins:
@@ -198,7 +198,7 @@ def gaming_candidate_choices(root: Path, catalogue: dict, desktop_packages: list
             )
         result.append({
             "id": f"gaming-hyprland-{spec_id}",
-            "name": f"HorneroOS Gaming — {spec['title']} (Preview candidate)",
+            "name": f"HorneroOS Gaming — {spec['title']} (Candidate)",
             "description": description,
             "packages": [*packages, profile_package],
             "profilePackage": profile_package,
@@ -217,7 +217,7 @@ def gaming_candidate_choices(root: Path, catalogue: dict, desktop_packages: list
 def studio_candidate_choices(root: Path, catalogue: dict, desktop_packages: list[str]) -> list[dict]:
     """Studio choices for a candidate/testing ISO build.
 
-    Studio is a `preview` edition in the canonical catalogue; these
+    Studio is a `supported` edition in the canonical catalogue; these
     candidate-only specialization items only exist when the builder
     explicitly opts into a candidate build. Each
     specialization resolves through the canonical resolver: proprietary
@@ -241,7 +241,7 @@ def studio_candidate_choices(root: Path, catalogue: dict, desktop_packages: list
         manual_opt_ins = selection.get("manualOptInRequired", [])
         description = (
             f"Creative workstation based on HorneroOS Desktop. Specialization: {spec['title']}. "
-            "Preview edition — candidate testing only, not a supported release."
+            "Candidate specialization — testing only, not part of the default release."
         )
         if opt_ins:
             titles = [catalogue["studioApplications"][app]["title"] for app in opt_ins]
@@ -257,7 +257,7 @@ def studio_candidate_choices(root: Path, catalogue: dict, desktop_packages: list
             )
         result.append({
             "id": f"studio-hyprland-{spec_id}",
-            "name": f"HorneroOS Studio — {spec['title']} (Preview candidate)",
+            "name": f"HorneroOS Studio — {spec['title']} (Candidate)",
             "description": description,
             "packages": [*packages, profile_package],
             "profilePackage": profile_package,

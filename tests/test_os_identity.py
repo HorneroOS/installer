@@ -30,6 +30,8 @@ def test_arch_symlink_is_replaced_with_hornero_identity(tmp_path):
     assert not dest.is_symlink()
     text = dest.read_text(encoding="utf-8")
     assert "ID=horneroos" in text and "ID_LIKE=arch" in text
+    assert 'VERSION_ID="0.2.0"' in text
+    assert "BUILD_ID=preview" not in text
     # The packaged /usr/lib/os-release stays untouched.
     assert "ID=arch" in (root / "usr/lib/os-release").read_text(encoding="utf-8")
 

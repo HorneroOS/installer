@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="600" height="180" viewBox="0 0 600 180" role="img" aria-label="HorneroOS installer banner">
   <!-- Hornero Signal installer banner (RFC 0001 + amendment 3, Signal
        Bezel). 600 px wide so it fits the Calamares welcome area at the
-       1024x768 minimum without clipping the PREVIEW chip (installer#101).
+       1024x768 minimum without clipping the version chip (installer#101).
        Bird and branch geometry inlined from HorneroOS/config
        assets/brand/logo-dark.svg; the sun disc is a flat signal amber and
        the bird is knocked out in ground, so the mark reads as one instrument
@@ -35,9 +35,9 @@
   <line x1="190" y1="68" x2="452" y2="68" stroke="#2D3B4B" stroke-width="1"/>
   <text x="188" y="112" fill="#E6EBF1" font-family="IBM Plex Sans Condensed, IBM Plex Sans, sans-serif" font-size="44" font-weight="500">HorneroOS</text>
   <text x="190" y="144" fill="#A9B7C6" font-family="IBM Plex Mono, monospace" font-size="13" letter-spacing="0.6">DESKTOP · STUDIO · GAMING</text>
-  <!-- On-air chip: the real maturity of every edition. -->
+  <!-- On-air chip: release version. -->
   <rect x="448" y="132" width="116" height="30" rx="3" fill="#F2AC52"/>
-  <text x="506" y="152" text-anchor="middle" fill="#1E1304" font-family="IBM Plex Mono, monospace" font-size="13" font-weight="600" letter-spacing="1.4">PREVIEW</text>
+  <text x="506" y="152" text-anchor="middle" fill="#1E1304" font-family="IBM Plex Mono, monospace" font-size="13" font-weight="600" letter-spacing="1.4">v0.2.0</text>
   <!-- La Plata 45° diagonal, brand surface only. -->
   <g clip-path="url(#hatch-clip)" stroke="#F2AC52" stroke-width="1.5">
     <line x1="462" y1="32" x2="472" y2="22"/>

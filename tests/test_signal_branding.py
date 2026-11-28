@@ -16,7 +16,7 @@ BRANDING = ROOT / "image/calamares/branding/hornero"
 SHOW = (BRANDING / "show.qml").read_text(encoding="utf-8")
 QSS = (BRANDING / "stylesheet.qss").read_text(encoding="utf-8")
 BANNER = (BRANDING / "installer-banner.svg").read_text(encoding="utf-8")
-NIRI = (BRANDING / "screenshots/niri-experimental.svg").read_text(encoding="utf-8")
+NIRI = (BRANDING / "screenshots/desktop-niri.svg").read_text(encoding="utf-8")
 LIVE_PACKAGES = (ROOT / "image/archiso/packages.x86_64").read_text(encoding="utf-8")
 LIVE_SETUP = (ROOT / "image/archiso/airootfs/usr/local/bin/hornero-live-session-setup").read_text(encoding="utf-8")
 COMPOSITIONS = json.loads((ROOT / "image/calamares/modules/compositions.json").read_text(encoding="utf-8"))
@@ -33,7 +33,7 @@ NIGHT = {
 }
 OLD_BRAND = ("#1D1410", "#F6E9DB", "#F2B749", "#E07856", "#241610", "#D9C6B2", "#B24827")
 UI_SURFACES = {"show.qml": SHOW, "stylesheet.qss": QSS, "installer-banner.svg": BANNER,
-               "niri-experimental.svg": NIRI}
+               "desktop-niri.svg": NIRI}
 
 
 def _hexes(text):
@@ -125,12 +125,14 @@ def test_slideshow_package_lists_match_installer_choices():
 def test_banner_keeps_registration_tick_and_diagonal():
     assert '<rect x="0" y="0" width="2" height="10" fill="#F2AC52"/>' in BANNER
     assert "La Plata 45° diagonal" in BANNER
-    assert "PREVIEW" in BANNER
+    assert "v0.2.0" in BANNER
+    assert "PREVIEW" not in BANNER
 
 
 def test_niri_card_stays_honestly_labelled():
     assert "not a desktop screenshot" in NIRI
-    assert "EXPERIMENTAL" in NIRI
+    assert "SUPPORTED" in NIRI
+    assert "EXPERIMENTAL" not in NIRI
 
 
 def test_legacy_wallpaper_slides_removed():
@@ -200,7 +202,7 @@ def test_stylesheet_never_encodes_state_by_colour_alone():
 
 
 def test_banner_fits_the_welcome_area_without_clipping():
-    # installer#101: the 760 px banner clipped the PREVIEW chip to "PRE".
+    # installer#101: keep the 600 px banner and version chip clear of 760 px clipping.
     root = re.search(r'<svg[^>]*width="(\d+)" height="(\d+)" viewBox="0 0 (\d+) (\d+)"', BANNER)
     assert root and root.group(1) == root.group(3) and root.group(2) == root.group(4)
     assert int(root.group(1)) <= 640

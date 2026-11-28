@@ -26,13 +26,15 @@ pytestmark = pytest.mark.skipif(
 )
 
 
-def test_default_choices_include_preview_studio_edition():
+def test_default_choices_include_supported_studio_edition():
     renderer = _renderer()
     options = renderer.choices(PRODUCT)
     ids = [choice["id"] for choice in options]
     assert "desktop-hyprland" in ids
     studio = [c for c in options if c["edition"] == "studio"]
-    assert studio and all(c["maturity"] == "preview" for c in studio)
+    assert studio and all(c["maturity"] == "supported" for c in studio)
+    assert all(c["compositorMaturity"] == "supported" for c in studio)
+    assert all("Preview" not in c["name"] and "Preview" not in c["description"] for c in studio)
     assert not any(item_id.startswith("studio-hyprland-") for item_id in ids)
 
 
@@ -42,9 +44,10 @@ def test_candidate_choices_cover_all_specializations_without_proprietary_package
     studio = [choice for choice in options if choice["id"].startswith("studio-hyprland-")]
     assert len(studio) == 10
     for choice in studio:
-        assert choice["maturity"] == "preview"
+        assert choice["maturity"] == "supported"
         assert choice["candidate"] is True
-        assert "Preview edition" in choice["description"]
+        assert "Candidate specialization" in choice["description"]
+        assert "Preview" not in choice["name"] and "Preview" not in choice["description"]
         # Proprietary payloads are never installed by group selection
         # (canonical opt-in list: reaper, penpot — horneroctl studio).
         assert "reaper" not in choice["packages"]

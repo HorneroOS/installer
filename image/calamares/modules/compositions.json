@@ -1,10 +1,10 @@
 {
-  "productRevision": "88723e5526e7c8b8391912b1762b7746c99610bc",
+  "productRevision": "bfb140d86a605c4f7d680819f66b678911e44f58",
   "options": [
     {
       "id": "desktop-hyprland",
       "name": "HorneroOS Desktop \u2014 Hyprland",
-      "description": "Wayland-first desktop with Hornero Shell, themes, layouts and Control Center. Compositor: Hyprland. Preview support.",
+      "description": "Wayland-first desktop with Hornero Shell, themes, layouts and Control Center. Compositor: Hyprland.",
       "packages": [
         "base",
         "linux",
@@ -74,7 +74,7 @@
       "profile": {
         "edition": "desktop",
         "title": "HorneroOS Desktop",
-        "maturity": "preview",
+        "maturity": "supported",
         "role": "desktop",
         "compositor": "hyprland",
         "compositorMaturity": "supported",
@@ -216,14 +216,14 @@
       },
       "edition": "desktop",
       "compositor": "hyprland",
-      "maturity": "preview",
+      "maturity": "supported",
       "compositorMaturity": "supported",
       "isDefault": true
     },
     {
       "id": "desktop-niri",
-      "name": "HorneroOS Desktop \u2014 Niri (Experimental)",
-      "description": "Wayland-first desktop with Hornero Shell, themes, layouts and Control Center. Compositor: Niri. Preview, Experimental compositor support.",
+      "name": "HorneroOS Desktop \u2014 Niri",
+      "description": "Wayland-first desktop with Hornero Shell, themes, layouts and Control Center. Compositor: Niri.",
       "packages": [
         "base",
         "linux",
@@ -294,10 +294,10 @@
       "profile": {
         "edition": "desktop",
         "title": "HorneroOS Desktop",
-        "maturity": "preview",
+        "maturity": "supported",
         "role": "desktop",
         "compositor": "niri",
-        "compositorMaturity": "experimental",
+        "compositorMaturity": "supported",
         "appearance": {
           "shellPreset": "cockpit",
           "theme": "hornero-signal-night"
@@ -437,14 +437,14 @@
       },
       "edition": "desktop",
       "compositor": "niri",
-      "maturity": "preview",
-      "compositorMaturity": "experimental",
+      "maturity": "supported",
+      "compositorMaturity": "supported",
       "isDefault": false
     },
     {
       "id": "studio-hyprland",
       "name": "HorneroOS Studio \u2014 Hyprland",
-      "description": "Creative workstation based on HorneroOS Desktop. Compositor: Hyprland. Preview support.",
+      "description": "Creative workstation based on HorneroOS Desktop. Compositor: Hyprland.",
       "packages": [
         "base",
         "linux",
@@ -525,7 +525,7 @@
       "profile": {
         "edition": "studio",
         "title": "HorneroOS Studio",
-        "maturity": "preview",
+        "maturity": "supported",
         "role": "creative-workstation",
         "compositor": "hyprland",
         "compositorMaturity": "supported",
@@ -913,14 +913,14 @@
       },
       "edition": "studio",
       "compositor": "hyprland",
-      "maturity": "preview",
+      "maturity": "supported",
       "compositorMaturity": "supported",
       "isDefault": false
     },
     {
       "id": "studio-niri",
-      "name": "HorneroOS Studio \u2014 Niri (Experimental)",
-      "description": "Creative workstation based on HorneroOS Desktop. Compositor: Niri. Preview, Experimental compositor support.",
+      "name": "HorneroOS Studio \u2014 Niri",
+      "description": "Creative workstation based on HorneroOS Desktop. Compositor: Niri.",
       "packages": [
         "base",
         "linux",
@@ -1002,10 +1002,10 @@
       "profile": {
         "edition": "studio",
         "title": "HorneroOS Studio",
-        "maturity": "preview",
+        "maturity": "supported",
         "role": "creative-workstation",
         "compositor": "niri",
-        "compositorMaturity": "experimental",
+        "compositorMaturity": "supported",
         "appearance": {
           "shellPreset": "cockpit",
           "theme": "hornero-signal-night"
@@ -1391,14 +1391,14 @@
       },
       "edition": "studio",
       "compositor": "niri",
-      "maturity": "preview",
-      "compositorMaturity": "experimental",
+      "maturity": "supported",
+      "compositorMaturity": "supported",
       "isDefault": false
     },
     {
       "id": "gaming-hyprland",
       "name": "HorneroOS Gaming \u2014 Hyprland",
-      "description": "Gaming desktop based on HorneroOS Desktop, with Gamescope, GameMode and MangoHud; launchers are explicit opt-ins. Compositor: Hyprland. Preview support.",
+      "description": "Gaming desktop based on HorneroOS Desktop, with Gamescope, GameMode and MangoHud; launchers are explicit opt-ins. Compositor: Hyprland.",
       "packages": [
         "base",
         "linux",
@@ -1486,7 +1486,7 @@
       "profile": {
         "edition": "gaming",
         "title": "HorneroOS Gaming",
-        "maturity": "preview",
+        "maturity": "supported",
         "role": "gaming-workstation",
         "compositor": "hyprland",
         "compositorMaturity": "supported",
@@ -1796,14 +1796,14 @@
       },
       "edition": "gaming",
       "compositor": "hyprland",
-      "maturity": "preview",
+      "maturity": "supported",
       "compositorMaturity": "supported",
       "isDefault": false
     },
     {
       "id": "gaming-niri",
-      "name": "HorneroOS Gaming \u2014 Niri (Experimental)",
-      "description": "Gaming desktop based on HorneroOS Desktop, with Gamescope, GameMode and MangoHud; launchers are explicit opt-ins. Compositor: Niri. Preview, Experimental compositor support.",
+      "name": "HorneroOS Gaming \u2014 Niri",
+      "description": "Gaming desktop based on HorneroOS Desktop, with Gamescope, GameMode and MangoHud; launchers are explicit opt-ins. Compositor: Niri.",
       "packages": [
         "base",
         "linux",
@@ -1892,10 +1892,10 @@
       "profile": {
         "edition": "gaming",
         "title": "HorneroOS Gaming",
-        "maturity": "preview",
+        "maturity": "supported",
         "role": "gaming-workstation",
         "compositor": "niri",
-        "compositorMaturity": "experimental",
+        "compositorMaturity": "supported",
         "appearance": {
           "shellPreset": "cockpit",
           "theme": "hornero-signal-night"
@@ -2203,8 +2203,8 @@
       },
       "edition": "gaming",
       "compositor": "niri",
-      "maturity": "preview",
-      "compositorMaturity": "experimental",
+      "maturity": "supported",
+      "compositorMaturity": "supported",
       "isDefault": false
     }
   ]

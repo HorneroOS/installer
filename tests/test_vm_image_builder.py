@@ -61,7 +61,7 @@ CATALOGUE_FIXTURE = {
     },
     "compositors": {
         "hyprland": {"maturity": "supported", "packageSet": "compositor:hyprland"},
-        "niri": {"maturity": "experimental", "packageSet": "compositor:niri"},
+        "niri": {"maturity": "supported", "packageSet": "compositor:niri"},
     },
     "capabilities": {
         "bluetooth": {
@@ -74,14 +74,14 @@ CATALOGUE_FIXTURE = {
     "editions": {
         "desktop": {
             "title": "HorneroOS Desktop",
-            "maturity": "preview",
+            "maturity": "supported",
             "role": "desktop",
             "packageSets": ["desktop"],
             "compositor": {"default": "hyprland", "supported": ["hyprland", "niri"]},
         },
         "studio": {
             "title": "HorneroOS Studio",
-            "maturity": "preview",
+            "maturity": "supported",
             "role": "creative-workstation",
             "extends": "desktop",
             "packageSets": ["studio"],
@@ -89,7 +89,7 @@ CATALOGUE_FIXTURE = {
         },
         "gaming": {
             "title": "HorneroOS Gaming",
-            "maturity": "preview",
+            "maturity": "supported",
             "role": "gaming-workstation",
             "extends": "desktop",
             "packageSets": ["gaming"],
@@ -178,6 +178,7 @@ def test_build_vm_image_dry_run_editions(
 
     plan = json.loads(res.stdout)
     assert plan["schema"] == "hornero.vm.image/1"
+    assert plan["status"] == "supported"
     assert plan["dry_run"] is True
     assert plan["edition"] == edition
     assert plan["compositor"] == "hyprland"
@@ -221,6 +222,7 @@ def test_build_vm_image_dry_run_demo_niri_and_no_compress(tmp_path: Path) -> Non
     assert res.returncode == 0, res.stderr
     plan = json.loads(res.stdout)
     assert plan["schema"] == "hornero.vm.image/1"
+    assert plan["status"] == "supported"
     assert plan["compositor"] == "niri"
     assert plan["demo_mode"] is True
     assert plan["compress"] is False
@@ -232,6 +234,32 @@ def test_build_vm_image_dry_run_demo_niri_and_no_compress(tmp_path: Path) -> Non
     assert "--no-compress" in plan["build_args"]
     assert "hornero-playground-demo" in plan["hooks"]
     assert "hornero-vm-gpu-detect" in plan["hooks"]
+
+
+def test_build_vm_image_dry_run_v020_release_naming(tmp_path: Path) -> None:
+    hornero_dir = _make_hornero_fixture(tmp_path)
+    res = subprocess.run(
+        [
+            str(BUILD_VM_SCRIPT),
+            "--edition",
+            "desktop",
+            "--version",
+            "0.2.0",
+            "--hornero-dir",
+            str(hornero_dir),
+            "--dry-run",
+        ],
+        check=False,
+        capture_output=True,
+        text=True,
+    )
+    assert res.returncode == 0, res.stderr
+    plan = json.loads(res.stdout)
+    assert plan["status"] == "supported"
+    assert plan["version"] == "0.2.0"
+    assert plan["artifact"] == "horneroos-0.2.0-desktop-qemu-x86_64.qcow2.zst"
+    assert plan["checksum_file"] == "horneroos-0.2.0-desktop-qemu-x86_64.qcow2.zst.sha256"
+    assert plan["manifest_file"] == "horneroos-0.2.0-desktop-qemu-x86_64.qcow2.zst.manifest.json"
 
 
 def test_build_vm_image_rejects_invalid_options_and_pre_signal_lock(tmp_path: Path) -> None:

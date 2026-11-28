@@ -3,8 +3,8 @@ componentName: hornero
 strings:
   productName: HorneroOS
   shortProductName: HorneroOS
-  version: Provisional installer
-  shortVersion: Preview
+  version: "0.2.0"
+  shortVersion: "v0.2.0"
   bootloaderEntryName: HorneroOS
   productUrl: https://horneroos.com
   supportUrl: https://horneroos.com/docs

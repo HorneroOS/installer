@@ -81,3 +81,16 @@ def test_iso_and_repo_build_scripts_syntax_and_shellcheck() -> None:
             assert lint.returncode == 0, (
                 f"shellcheck failed on {script}:\n{lint.stdout}\n{lint.stderr}"
             )
+
+
+def test_iso_release_naming_and_supported_status() -> None:
+    """Release ISO naming omits provisional/preview suffixes and marks status supported."""
+    profiledef = (ROOT / "image/archiso/profiledef.sh").read_text(encoding="utf-8")
+    assert 'iso_version="@ISOVERSION@"' in profiledef
+    assert "provisional" not in profiledef.lower()
+
+    build_iso = BUILD_ISO_SCRIPT.read_text(encoding="utf-8")
+    assert '--iso-version' in build_iso
+    assert 'ISO_VERSION' in build_iso
+    assert '"status": "supported"' in build_iso
+    assert 'provisional preview' not in build_iso

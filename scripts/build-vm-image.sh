@@ -301,6 +301,7 @@ if demo_mode:
 
 plan = {
     "schema": "hornero.vm.image/1",
+    "status": "supported",
     "edition": edition,
     "compositor": compositor,
     "version": effective_version,
