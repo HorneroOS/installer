@@ -63,7 +63,8 @@ IBM Plex from `ttf-ibm-plex`); see
 
 ## Release artifacts (`v0.2.0`)
 
-Download and verify the signed `v0.2.0` release artifacts from the
+Download and verify the `v0.2.0` release artifacts (with `.sha256` checksums
+and manifests) from the
 [HorneroOS website install page](https://www.horneroos.com/install) or the
 [HorneroOS `v0.2.0` release](https://github.com/HorneroOS/hornero/releases/tag/v0.2.0):
 
@@ -78,7 +79,7 @@ Report installation issues in this repository's issue tracker.
 ## Development checks
 
 ```sh
-python3 -m pip install --user PyYAML jsonschema
+python3 -m pip install --user PyYAML jsonschema pytest
 python3 scripts/render-installer-catalogue.py \
   --cache-dir "$HOME/.cache/hornero-installer" \
   --output /tmp/hornero-installer/packagechooser.conf \
