@@ -3,8 +3,8 @@
 iso_name="horneroos"
 iso_label="HORNER@ISOYYMM@"
 iso_publisher="HorneroOS <https://horneroos.com>"
-iso_application="HorneroOS provisional installation media"
-iso_version="@ISOVERSION@-provisional"
+iso_application="HorneroOS installation media"
+iso_version="@ISOVERSION@"
 install_dir="hornero"
 buildmodes=('iso')
 bootmodes=('bios.syslinux' 'uefi.systemd-boot')

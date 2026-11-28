@@ -4,7 +4,7 @@
 // Tells the OS-family story while files are copied: Desktop, Studio and
 // Gaming, each with the packages its installer choice really adds (from
 // image/calamares/modules/compositions.json) and its real maturity
-// (Preview). No screenshots: these are typographic instrument cards, so
+// (Supported). No screenshots: these are typographic instrument cards, so
 // nothing here can show a look the installed release does not have.
 // Colours are Signal Night roles; fonts come from ttf-ibm-plex on the
 // live medium, with fontconfig fallbacks.
@@ -75,7 +75,7 @@ Presentation {
             numeral: "01"
             title: "HorneroOS Desktop"
             chip: "SUPPORTED"
-            body: "A Wayland-first desktop on Hyprland with Hornero Shell: bars, launcher, notifications, layouts and the Control Center. Studio and Gaming build on it. Niri is offered as an experimental compositor."
+            body: "A Wayland-first desktop on Hyprland with Hornero Shell: bars, launcher, notifications, layouts and the Control Center. Studio and Gaming build on it. Niri is also supported as a Wayland compositor."
             contentsLabel: "CORE"
             contents: ["hyprland", "hornero-shell", "hornero-config", "horneroctl-bin", "hornero-greeter"]
         }
@@ -113,7 +113,7 @@ Presentation {
             channel: "04 · AFTER FIRST BOOT"
             numeral: "04"
             title: "Make it yours"
-            body: "Change bars, layouts and themes in the Control Center, or from a terminal with horneroctl. Report problems at github.com/HorneroOS/installer/issues so the next preview is better."
+            body: "Change bars, layouts and themes in the Control Center, or from a terminal with horneroctl. Report problems at github.com/HorneroOS/installer/issues so the next release is better."
         }
 
     }

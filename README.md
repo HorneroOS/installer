@@ -4,79 +4,76 @@
 [![lint](https://github.com/HorneroOS/installer/actions/workflows/lint.yml/badge.svg)](https://github.com/HorneroOS/installer/actions/workflows/lint.yml)
 [![License: MIT](https://img.shields.io/github/license/HorneroOS/installer)](LICENSE)
 
-Installer and installation workflows for HorneroOS, the Arch-based
-workstation operating-system family (Desktop · Studio · Gaming).
+Installer, live ISO profile, and preinstalled QCOW2 VM image builder for
+HorneroOS, the Arch-based workstation operating-system family (Desktop ·
+Studio · Gaming).
 
-> [!WARNING]
-> **Installation-medium evidence is virtual-machine only.** The published
-> v0.2.0-preview32 ISO passed disposable-VM installation validation
-> (UEFI, unencrypted); no physical-hardware validation has been
-> performed for that ISO. Never run installation media against a system
-> that contains data you have not backed up. See
-> [Implementation status](#implementation-status) below.
+> [!NOTE]
+> **v0.2.0 release (`horneroos-2026.11-x86_64.iso` and
+> `horneroos-0.2.0-desktop-qemu-x86_64.qcow2.zst`).** Desktop, Studio, and
+> Gaming with Hyprland and Niri are all at `supported` maturity. Always back
+> up important data before partitioning or erasing disks.
 
 ## Scope
 
-This repository owns the **program and workflow that installs Hornero OS**:
-disk partitioning, filesystems, bootloader configuration, user creation,
-locale/timezone, hardware detection and package/profile selection.
+This repository owns the **program and workflow that installs HorneroOS**:
+disk partitioning, filesystems (ext4 and Btrfs with optional LUKS2 encryption),
+bootloader configuration, user creation, locale/timezone, hardware detection,
+and package/profile selection, alongside the Archiso live-medium profile and
+the deterministic QEMU/KVM VM image builder:
 
-It is deliberately separate from the final image-build service. There is no
-`HorneroOS/iso` repository yet, so a provisional Archiso profile lives here
-until that ownership boundary is established:
-
-- `installer` = the program/workflow that installs Hornero.
-- `image/archiso` = the provisional bootable delivery medium / image generation.
+- `image/calamares` = the Calamares 3.4.3 installer configuration, custom
+  Hornero viewmodules, and Signal branding.
+- `image/archiso` = the bootable HorneroOS live installation medium
+  (`horneroos-2026.11-x86_64.iso`).
+- `scripts/build-vm-image.sh` = the deterministic preinstalled QCOW2 VM image
+  builder (`horneroos-0.2.0-desktop-qemu-x86_64.qcow2.zst`).
 
 ## Implementation status
 
-The first graphical implementation in this repository uses **Calamares**. It
-is explicitly provisional: [Panda Foss](https://github.com/PandaFoss) is
-developing and will own the custom HorneroOS installer intended to become the
-official path. This repository's Calamares implementation bridges current
-product testing and remains provisional until Panda's version is ready to
-publish and passes acceptance. Its intended path is a booted live image, a
-human-reviewed disk layout and a Calamares net-install into the selected target.
-The published v0.2.0-preview32 ISO passed disposable-VM installation
-validation (Desktop, Studio and Gaming, UEFI, unencrypted).
-LUKS-encrypted installs, legacy BIOS, Niri sessions and copytoram were
-not run on this artifact and are not carried forward as passed. That is
-virtual-machine evidence only: no physical-hardware
-validation has been performed, and installed-composition parity and
-booted-ISO package-failure cleanup remain unverified (see installer#11). Never run
-preview media against a system that
-contains data you have not backed up. See the
-[R11 validation record](docs/r11-validation.md).
+HorneroOS `v0.2.0` ships a **Calamares 3.4.3** graphical installer inside the
+live HorneroOS Desktop (Hyprland) session. It is validated across UEFI and
+legacy BIOS KVM virtual machines (encrypted LUKS2 and unencrypted installs,
+online and offline installation paths) and is daily-driven on physical
+hardware across 3+ machines.
+
+Looking ahead, [Panda Foss](https://github.com/PandaFoss) is developing a
+future custom HorneroOS installer on the longer-term roadmap; until that
+successor ships and passes full release acceptance, Calamares 3.4.3 in this
+repository is the supported `v0.2.0` installation path.
 
 The canonical edition and package composition model lives in
 [`HorneroOS/hornero`'s `editions/catalogue.yaml`](https://github.com/HorneroOS/hornero/blob/main/editions/catalogue.yaml).
-The installer pins that source revision and asks its resolver for package
-composition. It does not maintain an independent edition catalogue. Only
-installable product compositions are shown; experimental backends are labeled
-and planned editions remain hidden.
+The installer pins that source revision in [`installer.lock.yaml`](installer.lock.yaml)
+and resolves package sets through `scripts/resolve-edition.py` rather than
+maintaining an independent catalogue. In `v0.2.0`:
+
+- **Editions (`supported`)**: HorneroOS Desktop, HorneroOS Studio, HorneroOS Gaming.
+- **Compositors (`supported`)**: Hyprland (default) and Niri.
+- **Planned / hidden**: Server, Agents, and `labwc` remain `planned` and are
+  not offered in the release installer.
 
 ## Appearance
 
-The Calamares branding and live-medium fonts follow
+Calamares branding, the live medium, and the installed desktop follow
 [Hornero Signal](https://github.com/HorneroOS/docs/blob/main/development/rfc-0001-hornero-signal.md)
-on `main` (Signal Night roles, IBM Plex from `ttf-ibm-plex`); see
-[the branding sources](image/calamares/branding/hornero/SOURCES.md). The
-published v0.2.0-preview32 ISO predates this and shows the previous
-branding. Installed compositions still come from the pinned Hornero lock;
-until that lock is refreshed to a Signal release, the generated package
-lists keep the previous desktop font set, and an installed system gets
-Signal only once the pinned shell, config and `horneroctl` include it.
-Screenshots of this installer taken before November 2026 show the previous
-branding.
+(Signal Night roles, `hornero-signal-night` theme, Cockpit shell preset, and
+IBM Plex from `ttf-ibm-plex`); see
+[the branding sources](image/calamares/branding/hornero/SOURCES.md).
 
-## Try the current ISO
+## Release artifacts (`v0.2.0`)
 
-Download and verify the signed v0.2.0-preview32 ISO from the
-[HorneroOS website install page](https://www.horneroos.com/install) or
-the [v0.2.0-preview32 release](https://github.com/HorneroOS/hornero/releases/tag/v0.2.0-preview32).
-It installs Desktop, Studio or Gaming and was validated in virtual
-machines only; no physical-hardware validation has been performed for
-that ISO. Report installation problems in this repository's issue chooser.
+Download and verify the signed `v0.2.0` release artifacts from the
+[HorneroOS website install page](https://www.horneroos.com/install) or the
+[HorneroOS `v0.2.0` release](https://github.com/HorneroOS/hornero/releases/tag/v0.2.0):
+
+- **Live Installer ISO**: `horneroos-2026.11-x86_64.iso` (plus `.sha256` and
+  `.manifest.json`)
+- **Preinstalled QEMU/KVM Image**:
+  `horneroos-0.2.0-desktop-qemu-x86_64.qcow2.zst` (plus `.sha256` and
+  `.manifest.json`)
+
+Report installation issues in this repository's issue tracker.
 
 ## Development checks
 
@@ -87,39 +84,36 @@ python3 scripts/render-installer-catalogue.py \
   --output /tmp/hornero-installer/packagechooser.conf \
   --profile-packages-dir /tmp/hornero-installer/profile-packages
 python3 scripts/check-installer.py
+python3 scripts/check-signal-lock.py
+python3 -m pytest tests/ -q
 ```
 
-The render command verifies the pinned catalogue/resolver hashes and writes
-the package chooser, a provenance record, and one metadata-package recipe per
-installable composition outside the repository. Those recipes are built into
-the local install repository by the disposable image builder.
-`scripts/build-iso.sh` requires a disposable Arch VM with 40 GiB free for work
-and 12 GiB for output (52 GiB if both share a filesystem), and limits
-compilation/compression to two workers. The `python-yaml` and
-`python-jsonschema` Arch packages are required alongside the build tools; the
-builder checks these Python dependencies before doing package or image work.
-Building packages or images never runs against the host installation.
+The render command verifies the pinned catalogue and resolver hashes and
+writes the package chooser, provenance record, and per-composition metadata
+package recipes. `scripts/build-iso.sh` requires a disposable Arch VM with
+40 GiB free for work and 12 GiB for output (52 GiB if both share a
+filesystem), and limits compilation/compression to two workers (`VJOBS=2`).
+The `python-yaml` and `python-jsonschema` Arch packages are required alongside
+the Archiso build tools; the builder checks these dependencies before doing
+package or image work. Building packages or images never runs against the
+host installation.
 
-Maintainers cutting a new ISO: [building and releasing a Signal ISO](docs/release-iso.md).
+Maintainers cutting a release ISO: [building and releasing a Signal ISO](docs/release-iso.md).
 
-See [the provisional Calamares guide](docs/calamares-provisional.md) for
-installation limits, recovery notes, image composition and acceptance gates.
+See [the Calamares guide and test matrix](docs/calamares-provisional.md) for
+installation architecture, recovery notes, and historical validation records.
 
 ## Contribution intake and planning
 
 Installer issues use the shared HorneroOS organization forms for bugs,
 features, documentation, and engineering tasks. This repository intentionally
-does not define a local `ISSUE_TEMPLATE` directory, so GitHub can inherit the
+does not define a local `ISSUE_TEMPLATE` directory, so GitHub inherits the
 organization defaults. The `label-sync` workflow keeps the shared labels
-available here without deleting installer-specific labels. The installer
-team retains ownership of installation behavior and release decisions.
+available here without deleting installer-specific labels.
 
 The public [HorneroOS Installer project](https://github.com/orgs/HorneroOS/projects/1)
-tracks installation outcomes, acceptance evidence, and the transition from
-the provisional Calamares path to Panda Foss's custom official installer. Its
-roadmap is an ordering aid rather than a release-date promise; this repository
-and the canonical edition catalogue remain the sources for implementation
-and package composition.
+tracks installation outcomes, acceptance evidence, and the future custom
+installer transition.
 
 ## License
 

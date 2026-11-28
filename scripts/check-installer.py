@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check the provisional Calamares flow without touching a block device."""
+"""Check the Calamares installer flow without touching a block device."""
 
 from __future__ import annotations
 
@@ -375,7 +375,7 @@ def main() -> int:
         for item in chooser["items"]:
             if item["id"].startswith("gaming-hyprland-"):
                 assert "steam" not in item["packages"], "Steam is proprietary and needs explicit opt-in"
-                assert "Planned" in item["description"]
+                assert "Candidate" in item["description"]
         for option in compositions["options"]:
             if option["id"].startswith("gaming-hyprland-"):
                 assert option["edition"] == "gaming"
@@ -390,7 +390,7 @@ def main() -> int:
         for item in chooser["items"]:
             if item["id"].startswith("studio-hyprland-"):
                 assert "reaper" not in item["packages"], "proprietary payloads need explicit opt-in"
-                assert "Preview" in item["description"]
+                assert "Candidate" in item["description"]
         for option in compositions["options"]:
             if option["id"].startswith("studio-hyprland-"):
                 assert option["edition"] == "studio"
@@ -403,15 +403,15 @@ def main() -> int:
         assert len(recovery_items) == 1
         assert {"snapper", "snap-pac", "grub-btrfs"} <= set(recovery_items[0]["packages"])
         assert "not proven" in recovery_items[0]["description"]
-        assert "candidate" in recovery_items[0]["description"]
+        assert "candidate" in recovery_items[0]["description"].lower()
         for option in compositions["options"]:
             if option["id"] == "desktop-hyprland-recovery":
                 assert option["candidate"] is True
                 assert option["capabilities"] == ["snapshots"]
                 assert option["profile"]["recoverySelection"]["capabilities"] == ["snapshots"]
     elif not candidate_gaming and not candidate_studio:
-        # Release render: Desktop plus Studio and Gaming Preview
-        # choices. Specialization choices stay candidate-only (above).
+        # Release render: Desktop, Studio, and Gaming (Hyprland and Niri).
+        # Specialization choices stay candidate-only (above).
         assert set(item_ids) == {
             "desktop-hyprland", "desktop-niri", "studio-hyprland", "studio-niri",
             "gaming-hyprland", "gaming-niri",
@@ -419,24 +419,23 @@ def main() -> int:
     assert all(item.get("packages") for item in chooser["items"])
     screenshots = {item["id"]: item.get("screenshot") for item in chooser["items"]}
     assert screenshots["desktop-hyprland"] == "screenshots/desktop-hyprland.jpg"
-    assert screenshots["desktop-niri"] == "screenshots/niri-experimental.svg"
+    assert screenshots["desktop-niri"] == "screenshots/desktop-niri.svg"
     assert all(
         path.startswith(":/") or (config_root / "branding/hornero" / path).is_file()
         for path in screenshots.values()
     )
     assert all(item["edition"] not in {"agents", "server"} for item in compositions["options"])
-    # Studio and Gaming carry Preview maturity in the pinned catalogue
-    # (hornero#464); their base choices belong to the release render
-    # with preview maturity while specialization choices stay candidate-only.
+    # Desktop, Studio, Gaming, and both Hyprland and Niri compositors carry
+    # supported maturity in the pinned catalogue (hornero#513).
     assert all(
-        item["maturity"] == "preview"
+        item["maturity"] == "supported"
         for item in compositions["options"]
-        if item["edition"] == "studio" and not item.get("candidate")
+        if item["edition"] in {"desktop", "studio", "gaming"} and not item.get("candidate")
     )
     assert all(
-        item["maturity"] == "preview"
+        item["compositorMaturity"] == "supported"
         for item in compositions["options"]
-        if item["edition"] == "gaming"
+        if item["compositor"] in {"hyprland", "niri"}
     )
     branding_root = config_root / "branding/hornero"
     branding = load_yaml(branding_root / "branding.desc")
@@ -499,6 +498,8 @@ def main() -> int:
     assert 'image_file.read(4 * 1024 * 1024)' in iso_builder, "ISO hashing must stream bounded chunks"
     profile_definition = (ROOT / "image/archiso/profiledef.sh").read_text(encoding="utf-8")
     assert "'-processors' '2'" in profile_definition
+    assert 'iso_version="@ISOVERSION@"' in profile_definition
+    assert '"status": "supported"' in iso_builder
     assert re.search(rf"^pkgver={re.escape(lock['calamares']['version'])}$", calamares_pkgbuild, re.MULTILINE)
     assert lock["calamares"]["archive"].endswith(f"/v{lock['calamares']['version']}.tar.gz")
     assert lock["calamares"]["sha256"] in calamares_pkgbuild
@@ -508,8 +509,8 @@ def main() -> int:
     desktop_preview = ROOT / media["desktopPreview"]["packaged"]
     assert desktop_preview.is_file()
     assert hashlib.sha256(desktop_preview.read_bytes()).hexdigest() == media["desktopPreview"]["sha256"]
-    niri_preview = ROOT / "image/calamares/branding/hornero/screenshots/niri-experimental.svg"
-    assert niri_preview.is_file() and "not a desktop screenshot" in niri_preview.read_text(encoding="utf-8")
+    niri_card = ROOT / "image/calamares/branding/hornero/screenshots/desktop-niri.svg"
+    assert niri_card.is_file() and "not a desktop screenshot" in niri_card.read_text(encoding="utf-8")
     aur = lock["aur"]["packages"]
     assert aur and all(re.fullmatch(r"[0-9a-f]{40}", item["revision"]) for item in aur.values())
     required_hornero = {

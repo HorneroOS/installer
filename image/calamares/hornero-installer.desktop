@@ -1,5 +1,5 @@
 [Desktop Entry]
-Name=Install HorneroOS (Provisional)
+Name=Install HorneroOS
 GenericName=System Installer
 Comment=Install a catalogue-defined HorneroOS edition
 Exec=/usr/local/bin/hornero-installer-start

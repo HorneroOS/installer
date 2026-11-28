@@ -6,20 +6,26 @@ set -euo pipefail
 export PYTHONDONTWRITEBYTECODE=1
 
 ROOT=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
-usage() { printf 'Usage: %s --work NEW_EMPTY_PATH --output NEW_EMPTY_PATH [--product-source HORNEROS_REPO] [--offline]\n' "$0" >&2; }
+usage() { printf 'Usage: %s --work NEW_EMPTY_PATH --output NEW_EMPTY_PATH [--product-source HORNEROS_REPO] [--iso-version VERSION] [--offline]\n' "$0" >&2; }
 work=""
 output=""
 product_source=""
+iso_version="${ISO_VERSION:-}"
 offline=0
 while (($#)); do
   case "$1" in
     --work) work=${2:?}; shift 2 ;;
     --output) output=${2:?}; shift 2 ;;
     --product-source) product_source=${2:?}; shift 2 ;;
+    --iso-version) iso_version=${2:?}; shift 2 ;;
     --offline) offline=1; shift ;;
     *) usage; exit 2 ;;
   esac
 done
+if [[ -n "$iso_version" && ! "$iso_version" =~ ^[A-Za-z0-9._-]+$ ]]; then
+  echo "Invalid --iso-version / ISO_VERSION: $iso_version" >&2
+  exit 2
+fi
 [[ -n "$work" && -n "$output" ]] || { usage; exit 2; }
 for path in "$work" "$output"; do
   [[ ! -e "$path" && ! -L "$path" ]] || { echo "Refusing to reuse or overwrite path: $path" >&2; exit 1; }
@@ -178,12 +184,18 @@ import yaml
 print(yaml.safe_load(open(sys.argv[1], encoding="utf-8"))["arch"]["snapshot"])
 PY
 )
-iso_month=$(date -d "$snapshot" +%Y.%m)
-iso_label_suffix=$(date -d "$snapshot" +%y%m)
+if [[ -z "$iso_version" ]]; then
+  iso_version=$(date +%Y.%m)
+fi
+if [[ "$iso_version" =~ ^([0-9]{4})\.([0-9]{2})$ ]]; then
+  iso_label_suffix="${BASH_REMATCH[1]:2:2}${BASH_REMATCH[2]}"
+else
+  iso_label_suffix=$(date -d "$snapshot" +%y%m)
+fi
 sed -i "s|@ARCH_SNAPSHOT@|$snapshot|g" "$profile/pacman.conf"
 sed -i "s|@ARCH_SNAPSHOT@|$snapshot|g" \
   "$profile/airootfs/etc/pacman.d/hornero-installer-mirrorlist.conf"
-sed -i "s/@ISOYYMM@/$iso_label_suffix/g; s/@ISOVERSION@/$iso_month/g" "$profile/profiledef.sh"
+sed -i "s/@ISOYYMM@/$iso_label_suffix/g; s/@ISOVERSION@/$iso_version/g" "$profile/profiledef.sh"
 cat > "$work/pacman.conf" <<EOF
 [options]
 HoldPkg = pacman glibc
@@ -212,7 +224,7 @@ python3 "$ROOT/scripts/check-installer.py" \
 install -d "$profile/airootfs/usr/share/hornero-installer/repo"
 cp -a "$repo/." "$profile/airootfs/usr/share/hornero-installer/repo/"
 # Offline support is opt-in at build time: without --offline the image
-# is exactly the online-only preview build. With it, the full closure
+# is the online-only installer build. With it, the full closure
 # of every selectable package (compositions + netinstall leaves) is
 # downloaded from the same pinned snapshot into a file:// repository
 # the launcher may offer when no network is detected.
@@ -324,7 +336,7 @@ manifest = {
     "installChoices": choices["options"],
     "artifact": artifact.name,
     "sha256": digest,
-    "status": "provisional preview",
+    "status": "supported",
 }
 artifact.with_suffix(artifact.suffix + ".manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
 PY
@@ -345,4 +357,4 @@ with open(sys.argv[1], "w", encoding="utf-8") as handle:
     handle.write("\n")
 PY
 fi
-printf 'Built provisional HorneroOS installer media: %s\n' "$iso"
+printf 'Built HorneroOS installer media: %s\n' "$iso"

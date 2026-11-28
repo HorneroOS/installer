@@ -110,10 +110,10 @@ def test_profile_package_records_resolved_product_without_duplicating_packages(
         "profile": {
             "edition": "desktop",
             "title": "HorneroOS Desktop",
-            "maturity": "preview",
+            "maturity": "supported",
             "role": "desktop",
             "compositor": "niri",
-            "compositorMaturity": "experimental",
+            "compositorMaturity": "supported",
             "packageSets": ["base", "desktop", "compositor:niri"],
             "packages": ["base", "hornero-shell", "niri"],
         },

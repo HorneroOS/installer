@@ -13,7 +13,7 @@ HorneroSystemPage::HorneroSystemPage( HorneroSystemConfig* config, QWidget* pare
 {
     auto* main = new QVBoxLayout( this );
     auto* intro = new QLabel( tr( "Optional system choices. Leaving everything at its default "
-                                  "installs exactly the current HorneroOS preview system." ) );
+                                  "installs exactly the current HorneroOS system." ) );
     intro->setWordWrap( true );
     main->addWidget( intro );
 

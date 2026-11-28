@@ -21,6 +21,6 @@ Nothing here is third-party:
 - `screenshots/desktop-hyprland.jpg` — certified desktop preview pinned in
   `installer.lock.yaml` (`profileMedia.desktopPreview`, source in
   HorneroOS/website).
-- `screenshots/niri-experimental.svg` — information card (not a screenshot);
+- `screenshots/desktop-niri.svg` — information card (not a screenshot);
   text and honesty labelling are intentional and checked by
   `scripts/check-installer.py`.
