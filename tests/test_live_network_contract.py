@@ -15,6 +15,8 @@ receive the airootfs, so they keep NetworkManager's stock defaults;
 the live sudoers grant must stay limited to hornero-installer-run.
 """
 
+import shutil
+import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -112,3 +114,61 @@ def test_live_user_stays_passwordless_and_groupless() -> None:
         'u hornero-live - "HorneroOS live session" /home/hornero-live /bin/bash'
     )
     assert "wheel" not in sysusers and "network" not in sysusers
+
+
+def test_live_network_rules_valid_js_and_evaluation() -> None:
+    """Verify the polkit JS rule parses cleanly and evaluates as expected."""
+    rules = _rules()
+    assert rules.count("{") == rules.count("}")
+    assert rules.count("(") == rules.count(")")
+
+    node = shutil.which("node")
+    if not node:
+        return
+
+    harness = """
+const fs = require("fs");
+const vm = require("vm");
+const rulesText = fs.readFileSync(0, "utf8");
+const handlers = [];
+const polkit = {
+  Result: { YES: "YES", NO: "NO", AUTH_ADMIN: "AUTH_ADMIN" },
+  addRule(fn) { handlers.push(fn); },
+};
+vm.runInNewContext(rulesText, { polkit });
+if (handlers.length !== 1) throw new Error("expected 1 polkit rule");
+const rule = handlers[0];
+const liveSubject = { user: "hornero-live", active: true, local: true };
+const inactiveSubject = { user: "hornero-live", active: false, local: true };
+const otherSubject = { user: "alice", active: true, local: true };
+const joinActions = [
+  "org.freedesktop.NetworkManager.enable-disable-network",
+  "org.freedesktop.NetworkManager.enable-disable-wifi",
+  "org.freedesktop.NetworkManager.network-control",
+  "org.freedesktop.NetworkManager.wifi.scan",
+  "org.freedesktop.NetworkManager.settings.modify.own",
+  "org.freedesktop.NetworkManager.settings.modify.system",
+];
+const adminActions = [
+  "org.freedesktop.NetworkManager.settings.modify.hostname",
+  "org.freedesktop.NetworkManager.settings.modify.global-dns",
+  "org.freedesktop.NetworkManager.reload",
+  "org.freedesktop.NetworkManager.checkpoint-rollback",
+];
+for (const id of joinActions) {
+  if (rule({ id }, liveSubject) !== "YES") throw new Error("denied join action: " + id);
+  if (rule({ id }, inactiveSubject) !== undefined) throw new Error("allowed inactive: " + id);
+  if (rule({ id }, otherSubject) !== undefined) throw new Error("allowed non-live user: " + id);
+}
+for (const id of adminActions) {
+  if (rule({ id }, liveSubject) !== undefined) throw new Error("allowed admin action: " + id);
+}
+"""
+    res = subprocess.run(
+        [node, "-e", harness],
+        input=rules,
+        check=False,
+        capture_output=True,
+        text=True,
+    )
+    assert res.returncode == 0, f"polkit JS evaluation failed:\n{res.stderr}"

@@ -5,6 +5,8 @@ import importlib.util
 import json
 from pathlib import Path
 
+import pytest
+
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -69,3 +71,49 @@ def test_no_profile_no_selection_file(tmp_path: Path):
     module.configure_user_defaults(root)
     assert not (root / "home/ana/.config/hornero/studio-selection.json").exists()
     assert (root / "home/ana/.config/xfce4/helpers.rc").is_file()
+
+
+def test_adds_regular_users_to_realtime_group_when_present(tmp_path: Path):
+    module = _module()
+    root = _target(tmp_path, None)
+    (root / "etc/passwd").write_text(
+        "root:x:0:0:root:/root:/bin/bash\n"
+        "nobody:x:65534:65534:Kernel Overflow User:/:/usr/bin/nologin\n"
+        "ana:x:1000:1000:Ana:/home/ana:/usr/bin/zsh\n"
+        "bob:x:1001:1001:Bob:/home/bob:/usr/bin/zsh\n",
+        encoding="utf-8",
+    )
+    (root / "home/bob").mkdir(parents=True)
+    (root / "etc/group").write_text(
+        "root:x:0:\nwheel:x:998:ana\nrealtime:x:980:\n", encoding="utf-8"
+    )
+    (root / "etc/gshadow").write_text(
+        "root:::root\nwheel:!::ana\nrealtime:!*::\n", encoding="utf-8"
+    )
+    (root / "etc/gshadow").chmod(0o600)
+
+    module.configure_user_defaults(root)
+    assert "realtime:x:980:ana,bob\n" in (root / "etc/group").read_text(encoding="utf-8")
+    assert "realtime:!*::ana,bob\n" in (root / "etc/gshadow").read_text(encoding="utf-8")
+    assert (root / "etc/gshadow").stat().st_mode & 0o777 == 0o600
+
+    # Idempotent on re-run: no duplicate entries.
+    module.configure_user_defaults(root)
+    assert "realtime:x:980:ana,bob\n" in (root / "etc/group").read_text(encoding="utf-8")
+    assert "realtime:!*::ana,bob\n" in (root / "etc/gshadow").read_text(encoding="utf-8")
+
+
+def test_realtime_group_absent_or_symlink_behavior(tmp_path: Path):
+    module = _module()
+    root = _target(tmp_path, None)
+    (root / "etc/group").write_text("root:x:0:\nwheel:x:998:ana\n", encoding="utf-8")
+    module.configure_user_defaults(root)
+    assert (root / "etc/group").read_text(encoding="utf-8") == "root:x:0:\nwheel:x:998:ana\n"
+
+    evil = tmp_path / "outside-group"
+    evil.write_text("realtime:x:980:\n", encoding="utf-8")
+    (root / "etc/group").unlink()
+    (root / "etc/group").symlink_to(evil)
+    with pytest.raises(ValueError, match="symlink"):
+        module.configure_user_defaults(root)
+    assert evil.read_text(encoding="utf-8") == "realtime:x:980:\n"
