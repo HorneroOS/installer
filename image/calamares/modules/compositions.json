@@ -1,5 +1,5 @@
 {
-  "productRevision": "bfb140d86a605c4f7d680819f66b678911e44f58",
+  "productRevision": "eab8ef1e5b412b0de8b81a0412cf112e078d89a7",
   "options": [
     {
       "id": "desktop-hyprland",
@@ -514,6 +514,7 @@
         "blender",
         "krita",
         "realtime-privileges",
+        "rtkit",
         "lsp-plugins",
         "hyprland",
         "xdg-desktop-portal-hyprland",
@@ -608,6 +609,7 @@
           "blender",
           "krita",
           "realtime-privileges",
+          "rtkit",
           "lsp-plugins",
           "hyprland",
           "xdg-desktop-portal-hyprland",
@@ -791,6 +793,18 @@
             "sourceUrl": "https://archlinux.org/packages/extra/x86_64/realtime-privileges/",
             "licenses": [
               "GPL-3.0-or-later"
+            ],
+            "licenseClass": "open-source",
+            "installMethod": "pacman-repository",
+            "optional": false,
+            "support": "planned"
+          },
+          "rtkit": {
+            "source": "arch-extra",
+            "sourceUrl": "https://archlinux.org/packages/extra/x86_64/rtkit/",
+            "licenses": [
+              "GPL-3.0-or-later",
+              "MIT"
             ],
             "licenseClass": "open-source",
             "installMethod": "pacman-repository",
@@ -990,6 +1004,7 @@
         "blender",
         "krita",
         "realtime-privileges",
+        "rtkit",
         "lsp-plugins",
         "niri",
         "xwayland-satellite",
@@ -1085,6 +1100,7 @@
           "blender",
           "krita",
           "realtime-privileges",
+          "rtkit",
           "lsp-plugins",
           "niri",
           "xwayland-satellite",
@@ -1269,6 +1285,18 @@
             "sourceUrl": "https://archlinux.org/packages/extra/x86_64/realtime-privileges/",
             "licenses": [
               "GPL-3.0-or-later"
+            ],
+            "licenseClass": "open-source",
+            "installMethod": "pacman-repository",
+            "optional": false,
+            "support": "planned"
+          },
+          "rtkit": {
+            "source": "arch-extra",
+            "sourceUrl": "https://archlinux.org/packages/extra/x86_64/rtkit/",
+            "licenses": [
+              "GPL-3.0-or-later",
+              "MIT"
             ],
             "licenseClass": "open-source",
             "installMethod": "pacman-repository",
@@ -1476,6 +1504,8 @@
         "lib32-vulkan-intel",
         "lib32-pipewire",
         "ttf-liberation",
+        "protontricks",
+        "lib32-gst-plugins-base",
         "hyprland",
         "xdg-desktop-portal-hyprland",
         "bluez",
@@ -1577,6 +1607,8 @@
           "lib32-vulkan-intel",
           "lib32-pipewire",
           "ttf-liberation",
+          "protontricks",
+          "lib32-gst-plugins-base",
           "hyprland",
           "xdg-desktop-portal-hyprland",
           "bluez",
@@ -1788,6 +1820,29 @@
             "installMethod": "pacman-repository",
             "optional": false,
             "support": "planned"
+          },
+          "protontricks": {
+            "source": "arch-extra",
+            "sourceUrl": "https://archlinux.org/packages/extra/any/protontricks/",
+            "licenses": [
+              "GPL-3.0-only"
+            ],
+            "licenseClass": "open-source",
+            "installMethod": "pacman-repository",
+            "optional": false,
+            "support": "planned"
+          },
+          "lib32-gst-plugins-base": {
+            "source": "aur",
+            "sourceUrl": "https://aur.archlinux.org/packages/lib32-gst-plugins-base",
+            "licenses": [
+              "LGPL-2.1-or-later"
+            ],
+            "licenseClass": "open-source",
+            "installMethod": "manual",
+            "optional": true,
+            "support": "planned",
+            "notes": "AUR-only on Arch (dropped from multilib). Manual install only; HorneroOS never executes AUR build recipes on the user's behalf."
           }
         },
         "optionalIntegrations": [],
@@ -1881,6 +1936,8 @@
         "lib32-vulkan-intel",
         "lib32-pipewire",
         "ttf-liberation",
+        "protontricks",
+        "lib32-gst-plugins-base",
         "niri",
         "xwayland-satellite",
         "xdg-desktop-portal-gnome",
@@ -1983,6 +2040,8 @@
           "lib32-vulkan-intel",
           "lib32-pipewire",
           "ttf-liberation",
+          "protontricks",
+          "lib32-gst-plugins-base",
           "niri",
           "xwayland-satellite",
           "xdg-desktop-portal-gnome",
@@ -2195,6 +2254,29 @@
             "installMethod": "pacman-repository",
             "optional": false,
             "support": "planned"
+          },
+          "protontricks": {
+            "source": "arch-extra",
+            "sourceUrl": "https://archlinux.org/packages/extra/any/protontricks/",
+            "licenses": [
+              "GPL-3.0-only"
+            ],
+            "licenseClass": "open-source",
+            "installMethod": "pacman-repository",
+            "optional": false,
+            "support": "planned"
+          },
+          "lib32-gst-plugins-base": {
+            "source": "aur",
+            "sourceUrl": "https://aur.archlinux.org/packages/lib32-gst-plugins-base",
+            "licenses": [
+              "LGPL-2.1-or-later"
+            ],
+            "licenseClass": "open-source",
+            "installMethod": "manual",
+            "optional": true,
+            "support": "planned",
+            "notes": "AUR-only on Arch (dropped from multilib). Manual install only; HorneroOS never executes AUR build recipes on the user's behalf."
           }
         },
         "optionalIntegrations": [],

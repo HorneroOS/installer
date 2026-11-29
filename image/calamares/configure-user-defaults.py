@@ -260,6 +260,55 @@ def _seed_store_queue(root: Path, home: Path, uid: int, gid: int, queue_doc: dic
     )
 
 
+def _add_users_to_group_db(path: Path, group_name: str, usernames: list[str]) -> bool:
+    """Append missing *usernames* to *group_name* in a colon-delimited group/gshadow file."""
+    try:
+        info = path.lstat()
+    except FileNotFoundError:
+        return False
+    if stat.S_ISLNK(info.st_mode):
+        raise ValueError(f"Refusing symlink in target group database path: {path}")
+    if not stat.S_ISREG(info.st_mode):
+        raise ValueError(f"Target group database is not a regular file: {path}")
+
+    original = path.read_text(encoding="utf-8")
+    had_trailing_newline = original.endswith("\n")
+    lines = original.splitlines()
+    updated_lines: list[str] = []
+    changed = False
+
+    for line in lines:
+        fields = line.split(":")
+        if len(fields) >= 4 and fields[0] == group_name:
+            members = [member for member in fields[3].split(",") if member]
+            for username in usernames:
+                if username not in members:
+                    members.append(username)
+                    changed = True
+            fields[3] = ",".join(members)
+            updated_lines.append(":".join(fields))
+        else:
+            updated_lines.append(line)
+
+    if not changed:
+        return False
+
+    new_text = "\n".join(updated_lines)
+    if had_trailing_newline:
+        new_text += "\n"
+    path.write_text(new_text, encoding="utf-8")
+    path.chmod(stat.S_IMODE(info.st_mode))
+    return True
+
+
+def _ensure_realtime_group(root: Path, usernames: list[str]) -> None:
+    """Add regular users to ``realtime`` when ``realtime-privileges`` created it."""
+    if not usernames:
+        return
+    if _add_users_to_group_db(root / "etc/group", "realtime", usernames):
+        _add_users_to_group_db(root / "etc/gshadow", "realtime", usernames)
+
+
 def configure_user_defaults(root: Path, profiles_path: Path | None = None) -> None:
     root = root.resolve()
     source = root / "etc/xdg/xfce4/helpers.rc"
@@ -270,10 +319,13 @@ def configure_user_defaults(root: Path, profiles_path: Path | None = None) -> No
     if not passwd.is_file():
         raise FileNotFoundError(f"Target passwd database is missing: {passwd}")
 
-    users: list[tuple[Path, int, int]] = []
+    users: list[tuple[str, Path, int, int]] = []
     for line in passwd.read_text(encoding="utf-8").splitlines():
         fields = line.split(":")
         if len(fields) < 7:
+            continue
+        username = fields[0]
+        if not username:
             continue
         try:
             uid, gid = int(fields[2]), int(fields[3])
@@ -290,16 +342,18 @@ def configure_user_defaults(root: Path, profiles_path: Path | None = None) -> No
             target_home.relative_to(root)
         except ValueError as error:
             raise ValueError(f"User home escapes target root: {home}") from error
-        users.append((target_home, uid, gid))
+        users.append((username, target_home, uid, gid))
 
     if not users:
         raise ValueError("Calamares did not create a regular user under /home")
+
+    _ensure_realtime_group(root, [username for username, _, _, _ in users])
 
     selection = _studio_selection_from_profile(root)
     appearance = _appearance_from_plan(root)
     store_queue = _store_queue_from_target(root, profiles_path=profiles_path)
 
-    for home, uid, gid in users:
+    for _, home, uid, gid in users:
         config_home = home / ".config"
         destination = config_home / "xfce4/helpers.rc"
         # dontChroot runs this script as root against the installed target.

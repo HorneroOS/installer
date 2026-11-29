@@ -482,6 +482,40 @@ mount "$esp_part" "$mnt/boot"
 pacstrap -C "$target_pacman_conf" -c -M "$mnt" "${packages[@]}"
 genfstab -U "$mnt" >> "$mnt/etc/fstab"
 
+# Enable ParallelDownloads = 5 and Color in target /etc/pacman.conf.
+python3 - "$mnt/etc/pacman.conf" <<'PY'
+import re
+import sys
+from pathlib import Path
+
+conf_path = Path(sys.argv[1])
+if conf_path.is_file() and not conf_path.is_symlink():
+    text = conf_path.read_text(encoding="utf-8")
+    if re.search(r"^[#\s]*Color\b", text, re.MULTILINE):
+        text = re.sub(r"^[#\s]*Color\b.*$", "Color", text, count=1, flags=re.MULTILINE)
+    else:
+        text = text.replace("[options]\n", "[options]\nColor\n", 1)
+    if re.search(r"^[#\s]*ParallelDownloads\s*=", text, re.MULTILINE):
+        text = re.sub(
+            r"^[#\s]*ParallelDownloads\s*=.*$",
+            "ParallelDownloads = 5",
+            text,
+            count=1,
+            flags=re.MULTILINE,
+        )
+    else:
+        text = text.replace("[options]\n", "[options]\nParallelDownloads = 5\n", 1)
+    conf_path.write_text(text, encoding="utf-8")
+PY
+
+# Configure zram-generator (matching apply-system-choices.py).
+install -d "$mnt/etc/systemd"
+cat > "$mnt/etc/systemd/zram-generator.conf" <<'EOF'
+[zram0]
+zram-size = min(ram / 2, 4096)
+compression-algorithm = zstd
+EOF
+
 python3 "$ROOT/image/calamares/configure-os-identity.py" --root "$mnt"
 
 if [[ "$demo_mode" == 1 ]]; then
@@ -520,12 +554,15 @@ ln -sf /usr/local/bin/hornero-vm-gpu-detect \
 
 # Provision VM user `hornero` and enable core VM services.
 arch-chroot "$mnt" useradd -m -G wheel,video,audio,input,storage -s /bin/bash hornero
+if arch-chroot "$mnt" getent group realtime >/dev/null 2>&1; then
+  arch-chroot "$mnt" usermod -aG realtime hornero
+fi
 printf 'hornero:hornero\n' | arch-chroot "$mnt" chpasswd
 install -d -m 750 "$mnt/etc/sudoers.d"
 printf '%%wheel ALL=(ALL:ALL) NOPASSWD: ALL\n' > "$mnt/etc/sudoers.d/10-hornero-vm-wheel"
 chmod 440 "$mnt/etc/sudoers.d/10-hornero-vm-wheel"
 
-arch-chroot "$mnt" systemctl enable NetworkManager.service sddm.service systemd-timesyncd.service qemu-guest-agent.service
+arch-chroot "$mnt" systemctl enable NetworkManager.service sddm.service systemd-timesyncd.service qemu-guest-agent.service systemd-oomd.service paccache.timer fstrim.timer
 
 session_desktop="${compositor}.desktop"
 if [[ "$demo_mode" == 1 ]]; then

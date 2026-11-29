@@ -1,8 +1,8 @@
 apiVersion: hornero.os/installer-lock/v1
 product:
   repository: https://github.com/HorneroOS/hornero.git
-  revision: bfb140d86a605c4f7d680819f66b678911e44f58
-  catalogueSha256: c72e376baf0e28774e843e23e37573a4e2296130c81563188b09ef647a1bad09
+  revision: eab8ef1e5b412b0de8b81a0412cf112e078d89a7
+  catalogueSha256: 21d6b4a485478568d48686485ef967a37b346180acba18ee16887482c7d8ed39
   resolverSha256: 8de6c1081ae713b8d4f85534c095628df817e0995bf5a6293b22e59a578003a1
 arch:
   snapshot: 2026/10/10

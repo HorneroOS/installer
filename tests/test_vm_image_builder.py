@@ -551,3 +551,15 @@ def test_shell_scripts_syntax_and_shellcheck() -> None:
                 text=True,
             )
             assert lint.returncode == 0, f"shellcheck failed on {script}:\n{lint.stdout}\n{lint.stderr}"
+
+
+def test_vm_image_builder_enables_workstation_defaults() -> None:
+    text = BUILD_VM_SCRIPT.read_text(encoding="utf-8")
+    for unit in ("systemd-oomd.service", "paccache.timer", "fstrim.timer"):
+        assert unit in text
+    assert "zram-generator.conf" in text
+    assert "zram-size = min(ram / 2, 4096)" in text
+    assert "compression-algorithm = zstd" in text
+    assert "ParallelDownloads = 5" in text
+    assert "Color" in text
+    assert "getent group realtime" in text
