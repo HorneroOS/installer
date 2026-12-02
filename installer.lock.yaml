@@ -1,7 +1,7 @@
 apiVersion: hornero.os/installer-lock/v1
 product:
   repository: https://github.com/HorneroOS/hornero.git
-  revision: eab8ef1e5b412b0de8b81a0412cf112e078d89a7
+  revision: dd2ce672187b0d3aeebc916d5d1561da26f5e0d6
   catalogueSha256: 21d6b4a485478568d48686485ef967a37b346180acba18ee16887482c7d8ed39
   resolverSha256: 8de6c1081ae713b8d4f85534c095628df817e0995bf5a6293b22e59a578003a1
 arch:
@@ -25,20 +25,23 @@ aur:
   repository: https://aur.archlinux.org
   packages:
     hornero-config:
-      version: 0.6.0-1
-      revision: 8ead37654258a55432801a3ec73d79728e9e4738
+      version: 0.12.0-1
+      revision: b590f5021cbb6b93bf2e714362969b5e2bfa70a5
     horneroctl-bin:
-      version: 0.2.0_preview63-1
-      revision: 98fa9224a3b2f465495dd4be6aee0e01d5328bd8
+      version: 1:0.2.10-1
+      revision: 1f4f40d664e7b15129fcd4a473c737f932d87585
     libcava:
       version: 1.0.0-1
       revision: 39403443c8208f5d9adaaed7c8347c439efe52cf
     hornero-shell:
-      version: 1.6.0-2
-      revision: ceaa50f3297a358772e8c9d2339c22296f0a99b1
+      version: 2.0.0-2
+      revision: 3b39d123e7817c971ac668b47f14418fb8739b55
     hornero-greeter-media-base:
       version: 1.0.0-2
       revision: c0a14c163d1e7ba6ded53fa6a3cf0d05903c3c27
     hornero-greeter:
-      version: 1.3.0-1
-      revision: f388391a461bcf491de2e3cdd95a171b24da2cfd
+      version: 1.4.0-1
+      revision: e1f84bf1f637e839816a21dae93e02ad7996b2f9
+    hornero-greeter-greetd:
+      version: 0.3.0-1
+      revision: 93b01f40ddfb1a8db0f48f1fcff4be40b09a3858

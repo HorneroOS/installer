@@ -72,7 +72,7 @@ while IFS=$'\t' read -r pkgname revision expected_version; do
   [[ "$actual_revision" == "$revision" ]] || { echo "AUR revision mismatch: $pkgname" >&2; exit 1; }
   chown -R builder:builder "$source_dir"
   srcinfo=$(runuser -u builder -- makepkg --printsrcinfo --dir "$source_dir")
-  actual_version=$(printf '%s\n' "$srcinfo" | awk '$1 == "pkgver" { version = $3 } $1 == "pkgrel" { release = $3 } END { print version "-" release }')
+  actual_version=$(printf '%s\n' "$srcinfo" | awk '$1 == "epoch" { epoch = $3 } $1 == "pkgver" { version = $3 } $1 == "pkgrel" { release = $3 } END { prefix = (epoch != "" && epoch != "0") ? epoch ":" : ""; print prefix version "-" release }')
   [[ "$actual_version" == "$expected_version" ]] || {
     printf 'Pinned AUR recipe %s declares %s, expected %s. Refresh the lock intentionally.\n' "$pkgname" "$actual_version" "$expected_version" >&2
     exit 1

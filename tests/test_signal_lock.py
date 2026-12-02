@@ -19,6 +19,15 @@ SIGNAL_LOCK = {"aur": {"packages": {
 def test_version_order_is_numeric_not_lexical():
     assert gate.version_key("1.10.0-1") > gate.version_key("1.3.0-1")
     assert gate.version_key("0.2.0_preview46-1") > gate.version_key("0.2.0_preview40-1")
+    assert gate.version_key("1:0.2.10-1") > gate.version_key("0.2.0_preview46-1")
+    assert gate.version_key("1:0.2.10-1") > gate.version_key("1.3.0-1")
+
+
+def test_committed_lock_passes_signal_gate():
+    import yaml
+
+    lock = yaml.safe_load((ROOT / "installer.lock.yaml").read_text(encoding="utf-8"))
+    assert gate.problems(lock) == []
 
 
 def test_signal_lock_passes():
