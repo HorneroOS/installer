@@ -32,10 +32,15 @@ SIGNAL_FLOOR = {
 RETIRED = ("python-materialyoucolor", "ttf-rubik-vf", "ttf-material-symbols-variable")
 
 
-def version_key(version: str) -> tuple[int, ...]:
-    """Compare pkgver[-pkgrel] numerically; '0.2.0_preview46' sorts as 0.2.0.46."""
-    pkgver = version.rsplit("-", 1)[0]
-    return tuple(int(part) for part in re.findall(r"\d+", pkgver))
+def version_key(version: str) -> tuple[int, tuple[int, ...]]:
+    """Compare [epoch:]pkgver[-pkgrel] numerically; '0.2.0_preview46' sorts as 0.2.0.46."""
+    if ":" in version:
+        epoch_str, rest = version.split(":", 1)
+        epoch = int(epoch_str)
+    else:
+        epoch, rest = 0, version
+    pkgver = rest.rsplit("-", 1)[0]
+    return (epoch, tuple(int(part) for part in re.findall(r"\d+", pkgver)))
 
 
 def problems(lock: dict) -> list[str]:

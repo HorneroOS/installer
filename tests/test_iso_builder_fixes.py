@@ -94,3 +94,29 @@ def test_iso_release_naming_and_supported_status() -> None:
     assert 'ISO_VERSION' in build_iso
     assert '"status": "supported"' in build_iso
     assert 'provisional preview' not in build_iso
+
+
+def test_package_builder_formats_srcinfo_epoch_when_present() -> None:
+    """AUR recipes with epoch (e.g. horneroctl-bin 1:0.2.10-1) must match expected_version."""
+    script = BUILD_REPO_SCRIPT.read_text(encoding="utf-8")
+    assert '$1 == "epoch"' in script
+
+    awk_line = next(line for line in script.splitlines() if "actual_version=$(printf" in line)
+    awk_prog = awk_line.split("awk '", 1)[1].rsplit("')", 1)[0]
+    with_epoch = subprocess.run(
+        ["awk", awk_prog],
+        input="pkgbase = horneroctl-bin\n\tpkgver = 0.2.10\n\tpkgrel = 1\n\tepoch = 1\n",
+        text=True,
+        capture_output=True,
+        check=True,
+    )
+    assert with_epoch.stdout.strip() == "1:0.2.10-1"
+
+    without_epoch = subprocess.run(
+        ["awk", awk_prog],
+        input="pkgbase = hornero-shell\n\tpkgver = 2.0.0\n\tpkgrel = 2\n",
+        text=True,
+        capture_output=True,
+        check=True,
+    )
+    assert without_epoch.stdout.strip() == "2.0.0-2"
