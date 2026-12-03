@@ -6,7 +6,34 @@ additionalProperties: false
 type: object
 properties:
     selectionPath: { type: string }
+    kernelProviders:
+        type: array
+        items: { type: string }
     kernels:
+        type: array
+        items: { type: string }
+    performanceProfiles:
+        type: array
+        items: { type: string }
+    gamingLaunchers:
+        type: array
+        items: { type: string }
+    editions:
+        type: array
+        items: { type: string }
+    compositors:
+        type: array
+        items: { type: string }
+    personalities:
+        type: array
+        items: { type: string }
+    starterNests:
+        type: array
+        items: { type: string }
+    extensionProfiles:
+        type: array
+        items: { type: string }
+    workstationProfiles:
         type: array
         items: { type: string }
 required:

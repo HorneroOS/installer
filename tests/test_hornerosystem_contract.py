@@ -1,10 +1,9 @@
-"""HorneroSystem viewmodule contract (installer#113): page -> selection JSON.
+"""HorneroSystem viewmodule contract (installer#113 & Performance Platform): page -> selection JSON.
 
-The C++ page cannot run here (no local Calamares build, lightweight
-gate), so these tests pin the contract statically and by feeding the
-exact JSON shape the page emits to the real backend validator
-(apply-system-plan.py). The VM gate is declared in the PR; nothing
-here claims it ran.
+The C++ page cannot run headless in Calamares here (no Calamares runtime,
+lightweight gate), so these tests pin the contract statically and by feeding
+the exact JSON shape the page emits to the real backend validator
+(apply-system-plan.py).
 """
 
 from __future__ import annotations
@@ -44,7 +43,7 @@ def test_viewmodule_registered_and_injected_before_cmake():
     injection = 'cp -a "$startdir/../../image/calamares/viewmodules/hornerosystem" "$srcdir/calamares/src/modules/hornerosystem"'
     assert injection in pkgbuild
     assert pkgbuild.index(injection) < pkgbuild.index("cmake -S")
-    assert re.search(r"^pkgrel=3$", pkgbuild, re.MULTILINE)
+    assert re.search(r"^pkgrel=4$", pkgbuild, re.MULTILINE)
 
 
 def test_page_not_in_show_sequence_until_vm_gate():
@@ -57,6 +56,9 @@ def test_config_matches_backend_contract():
     conf = yaml.safe_load((CALAMARES / "modules/hornerosystem.conf").read_text(encoding="utf-8"))
     assert conf["selectionPath"] == "/run/hornero-installer/system-selection.json"
     assert conf["kernels"] == list(ALLOWLIST["kernels"])
+    assert conf["kernelProviders"] == list(ALLOWLIST["kernelProviders"])
+    assert conf["performanceProfiles"] == list(ALLOWLIST["performanceProfiles"])
+    assert conf["gamingLaunchers"] == list(ALLOWLIST["gamingLaunchers"])
     shellprocess = (CALAMARES / "modules/shellprocess-system-plan.conf").read_text(encoding="utf-8")
     assert "apply-system-plan.py" in shellprocess
 
@@ -69,7 +71,11 @@ def test_cpp_gates_present_and_no_theme_selector():
     assert "0600" in config and "O_CLOEXEC" in config
     assert "hornero_bootloader" in config
     assert "isDefaultSelection" in config  # untouched page writes nothing
-    # (c) no theme selector: no consumer reads other themes yet.
+    assert "linux-cachyos-eac" in config
+    assert "performanceProfile" in config
+    assert "gamingLaunchers" in config
+    assert "proprietaryConsent" in config
+    # Keep HorneroSystemPage.cpp strictly free of theme wording.
     assert "theme" not in page.lower()
     assert "hornero-signal-night" in config  # record-only single theme
     assert "suspend" not in page and "hibernat" in page.lower()
@@ -78,11 +84,19 @@ def test_cpp_gates_present_and_no_theme_selector():
 def test_page_json_shape_validates_in_backend(tmp_path):
     # Exact shape HorneroSystemConfig::writeSelection emits.
     payload = {
-        "primaryKernel": "linux-lts", "fallbackKernel": "linux",
-        "bootloader": "systemd-boot", "firmware": "uefi",
-        "encryption": "none", "swap": "partition",
+        "kernelProvider": "arch-official",
+        "primaryKernel": "linux-lts",
+        "fallbackKernel": "linux",
+        "performanceProfile": "balanced",
+        "bootloader": "systemd-boot",
+        "eacMode": "standard",
+        "firmware": "uefi",
+        "encryption": "none",
+        "swap": "partition",
         "services": {"bluetooth": False, "timesyncd": True},
         "appearance": {"theme": "hornero-signal-night", "shellPreset": "cockpit"},
+        "gamingLaunchers": [],
+        "proprietaryConsent": False,
         "offline": False,
     }
     selection = dict(plan_mod.DEFAULT_SELECTION)
@@ -91,6 +105,41 @@ def test_page_json_shape_validates_in_backend(tmp_path):
     plan = plan_mod.build_plan(selection, ALLOWLIST)
     assert plan["selection"]["bootloader"] == "systemd-boot"
     assert plan["espRecommendedMiB"] == 1280
+
+
+def test_page_cachyos_eac_perf_and_launchers_validate_in_backend():
+    payload = {
+        "kernelProvider": "cachyos",
+        "primaryKernel": "linux-cachyos-eac",
+        "fallbackKernel": "linux-lts",
+        "performanceProfile": "competitive-gaming",
+        "bootloader": "grub",
+        "eacMode": "eac-ready",
+        "firmware": "uefi",
+        "encryption": "luks",
+        "swap": "none",
+        "services": {"bluetooth": True, "timesyncd": True},
+        "appearance": {"theme": "hornero-signal-night", "shellPreset": "cockpit"},
+        "gamingLaunchers": ["steam", "lutris", "heroic-games-launcher", "epic-games-launcher"],
+        "proprietaryConsent": True,
+        "offline": False,
+    }
+    selection = dict(plan_mod.DEFAULT_SELECTION)
+    selection.update(payload)
+    assert plan_mod.validate_selection(selection, ALLOWLIST) == []
+    plan = plan_mod.build_plan(selection, ALLOWLIST)
+    assert plan["requiredProviders"] == ["cachyos", "arch-official"]
+    assert plan["eacBoot"]["enabled"] is True
+    assert plan["eacBoot"]["isolatedEspPath"] == "/boot/EFI/hornero-eac/systemd-bootx64.efi"
+    assert plan["eacBoot"]["chainloadGrub"] is False
+    assert plan["eacBoot"]["sbctlAutosignForbidden"] is True
+    assert plan["performanceConfig"]["profile"] == "competitive-gaming"
+    assert plan["performanceConfig"]["scxScheduler"] == "scx_flash"
+    assert {"steam", "lutris", "cachyos-eac-signing-key", "systemd-boot-cachyos-signed"} <= set(plan["packages"])
+    assert plan["deferredApps"] == [
+        {"id": "heroic-games-launcher", "backend": "flatpak"},
+        {"id": "epic-games-launcher", "backend": "guided"},
+    ]
 
 
 def test_page_default_shape_is_backend_default():

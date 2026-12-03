@@ -2,7 +2,7 @@
 # Calamares upstream build with package chooser and initramfs modules enabled.
 pkgname=calamares
 pkgver=3.4.3
-pkgrel=3
+pkgrel=4
 pkgdesc='Distribution-independent Linux system installer (HorneroOS module set)'
 arch=('x86_64')
 url='https://calamares.codeberg.page/'

@@ -1,9 +1,16 @@
 apiVersion: hornero.os/installer-lock/v1
+# M2 Performance Platform compatibility: `product` remains pinned to the latest
+# published Hornero tag until M6 Phase A merges `HorneroOS/hornero` (which adds
+# kernelProviders, CachyOS kernels, performanceProfiles, and updated desktop sets);
+# local M2 catalogue rendering uses `--product-source <hornero> --allow-unpinned-source`.
 product:
   repository: https://github.com/HorneroOS/hornero.git
   revision: dd2ce672187b0d3aeebc916d5d1561da26f5e0d6
   catalogueSha256: 21d6b4a485478568d48686485ef967a37b346180acba18ee16887482c7d8ed39
   resolverSha256: 8de6c1081ae713b8d4f85534c095628df817e0995bf5a6293b22e59a578003a1
+  compatibleCatalogueSchema:
+    kernelProviders: [arch-official, cachyos]
+    performanceProfiles: [balanced, performance, development, studio, gaming, competitive-gaming, battery]
 arch:
   snapshot: 2026/10/10
   architecture: x86_64

@@ -140,6 +140,65 @@ def verify_install(root: Path, plan: dict | None = None) -> list[str]:
                             "multi-kernel install has no saved_entry in "
                             "boot/grub/grubenv; the primary kernel is not the default"
                         )
+        eac_boot = plan.get("eacBoot") or {}
+        if eac_boot.get("enabled") or selection.get("eacMode") == "eac-ready":
+            isolated_rel = str(
+                eac_boot.get("isolatedEspPath") or "/boot/EFI/hornero-eac/systemd-bootx64.efi"
+            ).lstrip("/")
+            entry_rel = str(
+                eac_boot.get("loaderEntryPath") or "/boot/loader/entries/hornero-competitive-gaming-eac.conf"
+            ).lstrip("/")
+            require_file(isolated_rel, "isolated EAC signed systemd-boot EFI binary")
+            require_file(entry_rel, "EAC Competitive Gaming loader entry")
+            entry_file = root / entry_rel
+            if entry_file.is_file():
+                entry_content = entry_file.read_text(encoding="utf-8", errors="replace")
+                if not re.search(r"vmlinuz-linux-cachyos-eac(?![-\w])", entry_content):
+                    problems.append(
+                        f"EAC loader entry does not boot vmlinuz-linux-cachyos-eac: {entry_rel}"
+                    )
+            for db_rel in ("etc/sbctl/files.db", "usr/share/secureboot/files.db", "var/lib/sbctl/files.db"):
+                db_path = root / db_rel
+                if db_path.is_file():
+                    db_text = db_path.read_text(encoding="utf-8", errors="replace").lower()
+                    for token in ("cachyos-eac", "systemd-boot-cachyos-signed", "hornero-eac"):
+                        if token in db_text:
+                            problems.append(
+                                f"strict no-resign policy violated: {db_rel} registers {token}"
+                            )
+            grub_cfg = root / "boot/grub/grub.cfg"
+            if grub_cfg.is_file():
+                grub_text = grub_cfg.read_text(encoding="utf-8", errors="replace").lower()
+                if "hornero-eac" in grub_text or "systemd-boot-cachyos-signed" in grub_text:
+                    problems.append(
+                        "GRUB must not chainload systemd-boot-cachyos-signed or hornero-eac: boot/grub/grub.cfg"
+                    )
+        perf_cfg = plan.get("performanceConfig") or {}
+        if perf_cfg.get("profile"):
+            perf_state = root / "etc/hornero/performance-profile.json"
+            if not perf_state.is_file():
+                problems.append(
+                    "missing recorded initial performance profile: etc/hornero/performance-profile.json"
+                )
+            else:
+                try:
+                    perf_doc = json.loads(perf_state.read_text(encoding="utf-8"))
+                except (OSError, json.JSONDecodeError):
+                    problems.append(
+                        "invalid JSON in etc/hornero/performance-profile.json"
+                    )
+                else:
+                    if perf_doc.get("profile") != perf_cfg.get("profile"):
+                        problems.append(
+                            f"performance-profile.json mismatch: expected {perf_cfg.get('profile')!r}, "
+                            f"got {perf_doc.get('profile')!r}"
+                        )
+            if perf_cfg.get("scxScheduler"):
+                for conflict in ("auto-cpufreq.service", "tuned.service", "ananicy-cpp.service"):
+                    if _service_enabled(root, conflict):
+                        problems.append(
+                            f"single-scheduler exclusivity violated: {conflict} enabled alongside SCX"
+                        )
         if selection.get("swap") == "partition":
             fstab = root / "etc/fstab"
             fstab_text = fstab.read_text(encoding="utf-8", errors="replace") if fstab.is_file() else ""
@@ -182,10 +241,17 @@ def verify_install(root: Path, plan: dict | None = None) -> list[str]:
         problems.append("no regular user (uid >= 1000) in etc/passwd")
 
     pacman_conf = root / "etc/pacman.conf"
-    if pacman_conf.is_file() and "hornero-installer" in pacman_conf.read_text(
-        encoding="utf-8", errors="replace"
-    ):
-        problems.append("installer-only repository still enabled in etc/pacman.conf")
+    if pacman_conf.is_file():
+        pacman_text = pacman_conf.read_text(encoding="utf-8", errors="replace")
+        if "hornero-installer" in pacman_text:
+            problems.append("installer-only repository still enabled in etc/pacman.conf")
+        if re.search(r"^\s*SigLevel\s*=.*\b(TrustAll|Never)\b", pacman_text, re.MULTILINE):
+            problems.append("insecure SigLevel (TrustAll/Never) in etc/pacman.conf")
+    cachyos_dropin = root / "etc/pacman.d/hornero-cachyos.conf"
+    if cachyos_dropin.is_file():
+        dropin_text = cachyos_dropin.read_text(encoding="utf-8", errors="replace")
+        if re.search(r"^\s*SigLevel\s*=.*\b(TrustAll|Never)\b", dropin_text, re.MULTILINE):
+            problems.append("insecure SigLevel (TrustAll/Never) in etc/pacman.d/hornero-cachyos.conf")
 
     zram_conf = root / "etc/systemd/zram-generator.conf"
     if zram_conf.is_file():
@@ -218,6 +284,14 @@ def verify_install(root: Path, plan: dict | None = None) -> list[str]:
             "etc/pacman.d/hooks/95-hornero-boot-trial.hook",
             "boot-trial pacman ALPM hook",
         )
+    if snapshots_required and (root / "usr/bin/snapper").is_file():
+        fstab = root / "etc/fstab"
+        if fstab.is_file():
+            fstab_text = fstab.read_text(encoding="utf-8", errors="replace")
+            if "btrfs" in fstab_text and "/.snapshots" in fstab_text:
+                require_file("etc/snapper/configs/root", "Snapper root configuration")
+                require_file("etc/conf.d/snapper", "Snapper config registry")
+
     if boot_confirm_unit.is_file():
         unit_text = boot_confirm_unit.read_text(encoding="utf-8", errors="replace")
         if "[Unit]" not in unit_text or "[Service]" not in unit_text or "graphical.target" not in unit_text:

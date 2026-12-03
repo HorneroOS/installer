@@ -5,18 +5,20 @@ Reads <root>/usr/lib/hornero/installation-plan.json (written by
 apply-system-plan.py). When no plan exists this job is a no-op, so
 the default install is unchanged. With a plan it:
 
-* installs the selected kernels (primary first, fallback second,
-  headers only for multi-kernel) and removes unselected kernels
-  with one arch-chroot pacman transaction per direction,
-* enables/disables the optional services (bluetooth, timesyncd)
-  by managing their wants symlinks; NetworkManager and SDDM are
-  never touched,
+* configures Level 1 CachyOS upstream repositories (below Arch
+  [core]/[extra]/[multilib], SigLevel intact, pinned bootstrap key) when
+  CachyOS kernels or EAC artifacts are selected,
+* installs the selected kernels (primary first, fallback second, headers
+  when multi-kernel/DKMS/CachyOS) and removes unselected stock kernel,
+* installs opt-in pacman gaming launchers (Steam, Lutris) when selected,
+* persists the selected initial Performance profile + SCX loader config
+  with single-scheduler exclusivity,
+* enables/disables the optional services (bluetooth, timesyncd),
 * persists GRUB_DEFAULT=saved in /etc/default/grub (without
-  GRUB_SAVEDEFAULT, so a manual boot never becomes sticky), and —
-  in the late ``--set-grub-default`` run after the bootloader job
-  has generated grub.cfg — calls ``grub-set-default`` with the
-  first menu entry that boots the primary kernel, so the primary
-  kernel is the actual default boot entry.
+  GRUB_SAVEDEFAULT), and in the late `--set-grub-default` run after
+  the bootloader job sets grub-set-default and deploys the isolated
+  Competitive Gaming / EAC UEFI entry (`systemd-boot-cachyos-signed`
+  without GRUB chainloading or sbctl auto-signing).
 
 All external commands go through an argv-list runner; no shell
 interpolation and no package list is hard-coded here beyond the
@@ -28,6 +30,8 @@ from __future__ import annotations
 import argparse
 import json
 import re
+import shlex
+import shutil
 import stat
 import subprocess
 import sys
@@ -42,6 +46,23 @@ BOOT_CONFIRM_WANTS_REL = Path(
     "etc/systemd/system/graphical.target.wants/hornero-boot-confirm.service"
 )
 BOOT_TRIAL_HOOK_REL = Path("etc/pacman.d/hooks/95-hornero-boot-trial.hook")
+CACHYOS_DROPIN_REL = Path("etc/pacman.d/hornero-cachyos.conf")
+CACHYOS_MIRRORLIST_REL = Path("etc/pacman.d/cachyos-mirrorlist")
+CACHYOS_KEY_FINGERPRINT = "F3B607488DB35A47"
+PERF_STATE_REL = Path("etc/hornero/performance-profile.json")
+PERF_DEFAULT_REL = Path("etc/hornero/default-perf-profile")
+SCX_LOADER_CONF_REL = Path("etc/scx_loader.toml")
+CONFLICTING_SCHEDULER_UNITS = (
+    "auto-cpufreq.service",
+    "tuned.service",
+    "ananicy-cpp.service",
+    "scx.service",
+)
+SBCTL_DB_CANDIDATES = (
+    Path("etc/sbctl/files.db"),
+    Path("usr/share/secureboot/files.db"),
+    Path("var/lib/sbctl/files.db"),
+)
 
 BOOT_CONFIRM_UNIT_CONTENT = """\
 [Unit]
@@ -75,6 +96,18 @@ Exec = /usr/bin/sh -c 'mkdir -p /var/lib/hornero && printf "3\\n" > /var/lib/hor
 
 def _run(argv: list[str]) -> int:
     return subprocess.run(argv, check=False).returncode
+
+
+def _reject_symlink_components(root: Path, rel: Path) -> None:
+    current = root
+    for component in rel.parts:
+        current = current / component
+        try:
+            info = current.lstat()
+        except FileNotFoundError:
+            continue
+        if stat.S_ISLNK(info.st_mode):
+            raise ValueError(f"Refusing symlink in target path: {current}")
 
 
 def load_plan(root: Path) -> dict | None:
@@ -156,6 +189,85 @@ def configure_boot_trial_rollback(root: Path, *, enabled: bool = True) -> dict[s
     }
 
 
+def _plan_requires_cachyos(plan: dict, allowlist: dict) -> bool:
+    if "cachyos" in (plan.get("requiredProviders") or []):
+        return True
+    selection = plan.get("selection") or {}
+    if selection.get("eacMode") == "eac-ready":
+        return True
+    kernels_map = allowlist.get("kernels") or {}
+    return any(
+        (kernels_map.get(k) or {}).get("provider") == "cachyos"
+        for k in (selection.get("kernels") or [])
+    )
+
+
+def configure_cachyos_repo(
+    root: Path,
+    plan: dict,
+    allowlist: dict,
+    *,
+    offline: bool = False,
+    runner=_run,
+) -> bool:
+    """Configure non-replacing CachyOS Level 1 repository when required."""
+    if offline or not _plan_requires_cachyos(plan, allowlist):
+        return False
+
+    providers = allowlist.get("kernelProviders") or {}
+    cachy_meta = providers.get("cachyos") or {}
+    sig_level = str(cachy_meta.get("sigLevel") or "Required DatabaseOptional")
+    if "Required" not in sig_level or "TrustAll" in sig_level or "Never" in sig_level:
+        raise ValueError(f"Unsafe SigLevel for cachyos provider: {sig_level!r}")
+
+    pacman_conf = root / "etc/pacman.conf"
+    dropin = root / CACHYOS_DROPIN_REL
+    mirrorlist = root / CACHYOS_MIRRORLIST_REL
+    _reject_symlink_components(root, Path("etc/pacman.conf"))
+    _reject_symlink_components(root, CACHYOS_DROPIN_REL)
+    _reject_symlink_components(root, CACHYOS_MIRRORLIST_REL)
+
+    if pacman_conf.is_file():
+        conf_text = pacman_conf.read_text(encoding="utf-8", errors="replace")
+        if re.search(r"^\s*SigLevel\s*=.*\b(TrustAll|Never)\b", conf_text, re.MULTILINE):
+            raise ValueError("Refusing insecure TrustAll/Never SigLevel in target pacman.conf")
+    else:
+        conf_text = ""
+
+    mirrorlist.parent.mkdir(parents=True, exist_ok=True)
+    if not mirrorlist.exists():
+        mirrorlist.write_text(
+            "# CachyOS upstream mirrorlist (Level 1 HorneroOS integration)\n"
+            "Server = https://mirror.cachyos.org/repo/$arch/$repo\n"
+            "Server = https://us.mirrors.cachyos.org/repo/$arch/$repo\n",
+            encoding="utf-8",
+        )
+
+    dropin.write_text(
+        "# HorneroOS Level 1 CachyOS integration (placed below Arch [core]/[extra]/[multilib])\n"
+        "[cachyos]\n"
+        f"SigLevel = {sig_level}\n"
+        "Include = /etc/pacman.d/cachyos-mirrorlist\n",
+        encoding="utf-8",
+    )
+
+    include_line = f"Include = /{CACHYOS_DROPIN_REL.as_posix()}"
+    if pacman_conf.is_file() and include_line not in conf_text and "[cachyos]" not in conf_text:
+        suffix = "\n" if conf_text and not conf_text.endswith("\n") else ""
+        pacman_conf.write_text(conf_text + suffix + include_line + "\n", encoding="utf-8")
+
+    key_id = str(cachy_meta.get("signingKeyId") or CACHYOS_KEY_FINGERPRINT)
+    commands = [
+        ["arch-chroot", str(root), "pacman-key", "--recv-keys", key_id, "--keyserver", "keyserver.ubuntu.com"],
+        ["arch-chroot", str(root), "pacman-key", "--lsign-key", key_id],
+        ["arch-chroot", str(root), "pacman", "-Sy", "--noconfirm"],
+    ]
+    for argv in commands:
+        if runner(argv) != 0:
+            raise RuntimeError(f"CachyOS repository bootstrap failed: {' '.join(argv[:4])} ...")
+    return True
+
+
 def install_cpu_ucode(
     root: Path,
     *,
@@ -175,31 +287,38 @@ def install_cpu_ucode(
 
 
 def kernel_transaction(root: Path, plan: dict, allowlist: dict, runner=_run) -> list[list[str]]:
-    """Pacman argv lists realising the plan kernels; [] when default without DKMS."""
+    """Pacman argv lists realising the plan kernels; [] when default without DKMS/EAC."""
     selection = plan.get("selection") or {}
     kernels = selection.get("kernels") or ["linux"]
+    eac_ready = selection.get("eacMode") == "eac-ready"
     dkms = bool(selection.get("dkms")) or has_dkms_packages(root)
-    if kernels == ["linux"] and not dkms:
+    if kernels == ["linux"] and not dkms and not eac_ready:
         return []
     entries = allowlist["kernels"]
-    wanted = []
+    wanted: list[str] = []
     for kernel in kernels:
         if kernels != ["linux"]:
             wanted.append(entries[kernel]["package"])
-    if len(kernels) > 1 or dkms:
+    needs_headers = (
+        len(kernels) > 1
+        or dkms
+        or any((entries.get(k) or {}).get("provider") == "cachyos" for k in kernels)
+    )
+    if needs_headers:
         for kernel in kernels:
             if entries[kernel].get("headers"):
                 wanted.append(entries[kernel]["headers"])
+    if eac_ready:
+        eac_pkgs = (
+            (allowlist.get("eacSecureBootModes") or {})
+            .get("eac-ready", {})
+            .get("signedBootPackages")
+            or ("cachyos-eac-signing-key", "systemd-boot-cachyos-signed")
+        )
+        for pkg in eac_pkgs:
+            if pkg not in wanted:
+                wanted.append(pkg)
     commands = [["arch-chroot", str(root), "pacman", "-S", "--noconfirm", "--needed", *wanted]]
-    removable = [
-        entry["package"]
-        for kernel_id, entry in entries.items()
-        if kernel_id not in kernels
-    ] + [
-        entry["headers"]
-        for kernel_id, entry in entries.items()
-        if kernel_id not in kernels and entry.get("headers")
-    ]
     # Only remove the stock kernel when it is not selected; other
     # unselected kernels were never installed by the chooser.
     if "linux" not in kernels:
@@ -209,8 +328,247 @@ def kernel_transaction(root: Path, plan: dict, allowlist: dict, runner=_run) -> 
     for argv in commands:
         if runner(argv) != 0:
             raise RuntimeError(f"kernel transaction failed: {' '.join(argv[:4])} ...")
-    assert removable is not None
     return commands
+
+
+def install_gaming_launchers(
+    root: Path,
+    plan: dict,
+    allowlist: dict,
+    *,
+    offline: bool = False,
+    runner=_run,
+) -> list[str]:
+    """Install explicitly opted-in pacman gaming launchers (Steam, Lutris)."""
+    if offline:
+        return []
+    selection = plan.get("selection") or {}
+    launchers = selection.get("gamingLaunchers") or []
+    launchers_map = allowlist.get("gamingLaunchers") or {}
+    packages: list[str] = []
+    for launcher_id in launchers:
+        spec = launchers_map.get(launcher_id) or {}
+        if spec.get("requiresConsent") and not selection.get("proprietaryConsent"):
+            raise ValueError(
+                f"Refusing proprietary gaming launcher {launcher_id!r} without explicit consent"
+            )
+        for pkg in spec.get("packages") or []:
+            if pkg not in packages:
+                packages.append(pkg)
+    if not packages:
+        return []
+    argv = ["arch-chroot", str(root), "pacman", "-S", "--noconfirm", "--needed", *packages]
+    if runner(argv) != 0:
+        raise RuntimeError(f"gaming launcher transaction failed: {' '.join(argv[:4])} ...")
+    return packages
+
+
+def apply_performance_profile(
+    root: Path,
+    plan: dict,
+    allowlist: dict,
+    *,
+    offline: bool = False,
+    runner=_run,
+) -> dict | None:
+    """Persist initial Performance profile + SCX config with single-scheduler exclusivity."""
+    selection = plan.get("selection") or {}
+    perf_id = selection.get("performanceProfile")
+    if not perf_id:
+        return None
+    perf_map = allowlist.get("performanceProfiles") or {}
+    perf_entry = perf_map.get(perf_id)
+    if not isinstance(perf_entry, dict):
+        raise ValueError(f"Unknown performance profile in plan: {perf_id!r}")
+
+    _reject_symlink_components(root, PERF_STATE_REL)
+    _reject_symlink_components(root, PERF_DEFAULT_REL)
+    _reject_symlink_components(root, SCX_LOADER_CONF_REL)
+
+    scx_sched = perf_entry.get("scxScheduler")
+    if scx_sched and not offline:
+        # Install scx-scheds / scx-tools if available when an SCX profile is requested.
+        scx_pkgs = (
+            (allowlist.get("kernelProviders") or {})
+            .get("cachyos", {})
+            .get("allowlistedPerfPackages")
+            or ("scx-scheds", "scx-tools")
+        )
+        argv = ["arch-chroot", str(root), "pacman", "-S", "--noconfirm", "--needed", *scx_pkgs]
+        if runner(argv) != 0:
+            raise RuntimeError("failed to install scx-scheds/scx-tools for performance profile")
+
+    # Enforce single-scheduler exclusivity: disable conflicting scheduler services.
+    wants_root = root / "etc/systemd/system"
+    if wants_root.is_dir():
+        for conflict in CONFLICTING_SCHEDULER_UNITS:
+            for link in wants_root.glob(f"*.target.wants/{conflict}"):
+                if link.is_symlink() or link.exists():
+                    link.unlink()
+
+    if scx_sched:
+        scx_conf = root / SCX_LOADER_CONF_REL
+        scx_conf.parent.mkdir(parents=True, exist_ok=True)
+        scx_conf.write_text(
+            f'default_sched = "{scx_sched}"\ndefault_mode = "Auto"\n',
+            encoding="utf-8",
+        )
+        scx_unit = root / "usr/lib/systemd/system/scx_loader.service"
+        if scx_unit.is_file():
+            wants_dir = root / "etc/systemd/system/multi-user.target.wants"
+            wants_dir.mkdir(parents=True, exist_ok=True)
+            link = wants_dir / "scx_loader.service"
+            if not link.exists():
+                link.symlink_to("/usr/lib/systemd/system/scx_loader.service")
+
+    payload = {
+        "schemaVersion": 1,
+        "profile": perf_id,
+        "scxScheduler": scx_sched,
+        "powerProfile": perf_entry.get("powerProfile", "balanced"),
+        "systemdSlice": perf_entry.get("systemdSlice", "user.slice"),
+        "requiresRebootForEac": bool(perf_entry.get("requiresRebootForEac", False)),
+    }
+    state_file = root / PERF_STATE_REL
+    state_file.parent.mkdir(parents=True, exist_ok=True)
+    state_file.write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    (root / PERF_DEFAULT_REL).write_text(f"{perf_id}\n", encoding="utf-8")
+    return payload
+
+
+def check_sbctl_no_resign(root: Path) -> None:
+    """Fail closed if any sbctl auto-sign DB references EAC artifacts."""
+    for rel in SBCTL_DB_CANDIDATES:
+        db = root / rel
+        if not db.is_file():
+            continue
+        text = db.read_text(encoding="utf-8", errors="replace").lower()
+        for token in ("cachyos-eac", "systemd-boot-cachyos-signed", "hornero-eac"):
+            if token in text:
+                raise RuntimeError(
+                    f"Strict no-resign policy violated: {rel} references {token}; "
+                    "EAC binaries must retain upstream signatures and never enter sbctl auto-sign DB"
+                )
+
+
+def _extract_kernel_cmdline(root: Path) -> str:
+    """Extract target root/LUKS kernel parameters without touching host /proc/cmdline."""
+    cmdline_file = root / "etc/kernel/cmdline"
+    if cmdline_file.is_file() and not cmdline_file.is_symlink():
+        text = cmdline_file.read_text(encoding="utf-8", errors="replace").strip()
+        if text:
+            return text
+    grub_default = root / "etc/default/grub"
+    if grub_default.is_file() and not grub_default.is_symlink():
+        for line in grub_default.read_text(encoding="utf-8", errors="replace").splitlines():
+            m = re.match(r'^\s*GRUB_CMDLINE_LINUX_DEFAULT=(.+)$', line)
+            if m:
+                raw = m.group(1).strip()
+                try:
+                    parts = shlex.split(raw)
+                    if parts:
+                        return " ".join(parts)
+                except ValueError:
+                    return raw.strip("\"'")
+    return "quiet rw"
+
+
+def apply_eac_boot_entry(
+    root: Path,
+    plan: dict,
+    *,
+    runner=_run,
+    register_nvram: bool = True,
+) -> dict | None:
+    """Deploy isolated UEFI Competitive Gaming entry with upstream-signed systemd-boot.
+
+    Strictly preserves GRUB, standard systemd-boot, BOOTX64.EFI, and Windows
+    Boot Manager, never chainloads from unsigned GRUB, and never re-signs
+    or registers EAC artifacts in sbctl auto-signing databases.
+    """
+    selection = plan.get("selection") or {}
+    eac_boot = plan.get("eacBoot") or {}
+    if selection.get("eacMode") != "eac-ready" and not eac_boot.get("enabled"):
+        return None
+    if selection.get("firmware") != "uefi":
+        raise RuntimeError("Cannot deploy isolated EAC UEFI entry on non-UEFI firmware")
+
+    check_sbctl_no_resign(root)
+
+    isolated_rel = Path(
+        str(eac_boot.get("isolatedEspPath") or "/boot/EFI/hornero-eac/systemd-bootx64.efi").lstrip("/")
+    )
+    entry_rel = Path(
+        str(eac_boot.get("loaderEntryPath") or "/boot/loader/entries/hornero-competitive-gaming-eac.conf").lstrip("/")
+    )
+    uefi_label = str(eac_boot.get("uefiLabel") or "HorneroOS Competitive Gaming (EAC Linux v2)")
+
+    _reject_symlink_components(root, isolated_rel)
+    _reject_symlink_components(root, entry_rel)
+    _reject_symlink_components(root, Path("boot/loader/loader.conf"))
+
+    signed_candidates = (
+        root / "usr/lib/systemd/boot/efi/systemd-bootx64.efi.signed",
+        root / "usr/lib/systemd/boot/efi/systemd-boot-cachyos-signed.efi",
+    )
+    signed_src = next((p for p in signed_candidates if p.is_file() and not p.is_symlink()), None)
+    if signed_src is None:
+        raise RuntimeError(
+            "Upstream signed systemd-boot EFI binary missing "
+            "(expected systemd-bootx64.efi.signed); failing closed without unsigned fallback"
+        )
+
+    isolated_dst = root / isolated_rel
+    isolated_dst.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(signed_src, isolated_dst)
+
+    loader_conf = root / "boot/loader/loader.conf"
+    loader_conf.parent.mkdir(parents=True, exist_ok=True)
+    if not loader_conf.exists():
+        loader_conf.write_text(
+            "default hornero-competitive-gaming-eac.conf\ntimeout 5\nconsole-mode keep\n",
+            encoding="utf-8",
+        )
+
+    ucode_lines = ""
+    for ucode_img in ("amd-ucode.img", "intel-ucode.img"):
+        if (root / "boot" / ucode_img).is_file():
+            ucode_lines += f"initrd  /{ucode_img}\n"
+
+    cmdline = _extract_kernel_cmdline(root)
+    entry_dst = root / entry_rel
+    entry_dst.parent.mkdir(parents=True, exist_ok=True)
+    entry_dst.write_text(
+        f"title   {uefi_label}\n"
+        "linux   /vmlinuz-linux-cachyos-eac\n"
+        f"{ucode_lines}"
+        "initrd  /initramfs-linux-cachyos-eac.img\n"
+        f"options {cmdline}\n",
+        encoding="utf-8",
+    )
+
+    nvram_registered = False
+    if register_nvram and Path("/sys/firmware/efi").is_dir():
+        efi_loader_win = "\\" + str(isolated_rel.relative_to("boot")).replace("/", "\\")
+        argv = [
+            "arch-chroot",
+            str(root),
+            "efibootmgr",
+            "--create",
+            "--label",
+            uefi_label,
+            "--loader",
+            efi_loader_win,
+        ]
+        if runner(argv) == 0:
+            nvram_registered = True
+
+    return {
+        "isolatedEspPath": "/" + isolated_rel.as_posix(),
+        "loaderEntryPath": "/" + entry_rel.as_posix(),
+        "uefiLabel": uefi_label,
+        "nvramRegistered": nvram_registered,
+    }
 
 
 def apply_services(root: Path, plan: dict, allowlist: dict) -> list[str]:
@@ -240,7 +598,7 @@ def apply_grub_default(root: Path, plan: dict) -> bool:
     """Persist GRUB_DEFAULT=saved; False when there is nothing to do."""
     selection = plan.get("selection") or {}
     if selection.get("bootloader") == "systemd-boot":
-        return False  # No GRUB config to persist; bootctl owns the default.
+        return False
     if (selection.get("kernels") or ["linux"]) == ["linux"]:
         return False
     grub_path = root / "etc/default/grub"
@@ -253,7 +611,6 @@ def apply_grub_default(root: Path, plan: dict) -> bool:
             output.append("GRUB_DEFAULT=saved")
             seen = True
         elif line.startswith("GRUB_SAVEDEFAULT="):
-            # Never sticky: a manual boot must not rewrite the default.
             output.append("GRUB_SAVEDEFAULT=false")
         else:
             output.append(line)
@@ -280,7 +637,7 @@ def apply_grub_saved_entry(root: Path, plan: dict, allowlist: dict, runner=_run)
     """grub-set-default to the primary kernel entry; False for default."""
     selection = plan.get("selection") or {}
     if selection.get("bootloader") == "systemd-boot":
-        return False  # kernel-install/bootctl set entries; no grub.cfg.
+        return False
     kernels = selection.get("kernels") or ["linux"]
     if kernels == ["linux"]:
         return False
@@ -296,6 +653,26 @@ def apply_grub_saved_entry(root: Path, plan: dict, allowlist: dict, runner=_run)
     if runner(argv) != 0:
         raise RuntimeError("grub-set-default failed for the primary kernel entry")
     return True
+
+
+def install_developer_capability(
+    root: Path,
+    plan: dict,
+    *,
+    offline: bool = False,
+    runner=_run,
+) -> list[str]:
+    """Install canonical developer capability packages when explicitly selected."""
+    if offline:
+        return []
+    selection = plan.get("selection") or {}
+    if selection.get("developerCapability") is not True:
+        return []
+    dev_pkgs = ["base-devel", "git", "gdb", "strace"]
+    argv = ["arch-chroot", str(root), "pacman", "-S", "--noconfirm", "--needed", *dev_pkgs]
+    if runner(argv) != 0:
+        raise RuntimeError("developer capability transaction failed")
+    return dev_pkgs
 
 
 def apply_system_choices(
@@ -325,16 +702,24 @@ def apply_system_choices(
             continue
         if stat.S_ISLNK(info.st_mode):
             raise ValueError(f"Refusing symlink in target GRUB config path: {component}")
+    cachyos_repo = configure_cachyos_repo(root, plan, allowlist, offline=offline, runner=runner)
     kernel_transaction(root, plan, allowlist, runner=runner)
+    launchers = install_gaming_launchers(root, plan, allowlist, offline=offline, runner=runner)
+    dev_pkgs = install_developer_capability(root, plan, offline=offline, runner=runner)
     services = apply_services(root, plan, allowlist)
     grub = apply_grub_default(root, plan)
+    perf_profile = apply_performance_profile(root, plan, allowlist, offline=offline, runner=runner)
     configure_zram(root)
     snapshots_enabled = (plan.get("selection") or {}).get("snapshots", True) is not False
     boot_trial = configure_boot_trial_rollback(root, enabled=snapshots_enabled)
     ucode = install_cpu_ucode(root, offline=offline, cpuinfo_path=cpuinfo_path, runner=runner)
     return {
+        "cachyosRepo": cachyos_repo,
         "services": services,
         "grubDefaultSaved": grub,
+        "launchers": launchers,
+        "developerPackages": dev_pkgs,
+        "performanceProfile": perf_profile,
         "ucode": ucode,
         "bootTrial": boot_trial,
     }
@@ -344,8 +729,11 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, required=True, help="installed target root")
     parser.add_argument("--allowlist", type=Path, default=ALLOWLIST_PATH)
-    parser.add_argument("--set-grub-default", action="store_true",
-                        help="late run after bootloader: grub-set-default to the primary kernel")
+    parser.add_argument(
+        "--set-grub-default",
+        action="store_true",
+        help="late run after bootloader: grub-set-default and isolated EAC UEFI boot entry",
+    )
     args = parser.parse_args()
     allowlist = yaml.safe_load(args.allowlist.read_text(encoding="utf-8"))
     if args.set_grub_default:
@@ -356,10 +744,11 @@ def main() -> int:
                 print("apply-system-choices: no installation plan; keeping defaults")
                 return 0
             applied = apply_grub_saved_entry(root, plan, allowlist)
+            eac = apply_eac_boot_entry(root, plan)
         except (ValueError, RuntimeError, json.JSONDecodeError) as error:
             print(f"apply-system-choices: {error}", file=sys.stderr)
             return 1
-        print(f"apply-system-choices: grub default set to primary kernel: {applied}")
+        print(f"apply-system-choices: grub default set={applied} eacBoot={bool(eac)}")
         return 0
     try:
         result = apply_system_choices(args.root, allowlist)
@@ -369,7 +758,10 @@ def main() -> int:
     if result is None:
         print("apply-system-choices: no installation plan; keeping defaults")
     else:
-        print(f"apply-system-choices: applied services={result['services']} grubSaved={result['grubDefaultSaved']}")
+        print(
+            f"apply-system-choices: applied services={result['services']} "
+            f"grubSaved={result['grubDefaultSaved']} cachyosRepo={result['cachyosRepo']}"
+        )
     return 0
 
 

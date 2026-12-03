@@ -1,11 +1,9 @@
 #!/usr/bin/env python3
 """Resolve a composable selection into a deterministic plan (contract).
 
-NOT wired into settings.conf yet: the pinned catalogue does not ship
-kernels/bootloaders/capabilities maps and Calamares 3.4.3 GlobalStorage
-keys for instanced packagechoosers are unverified. Wiring this as a
-Calamares job before those land would risk an unbootable install.
-The CLI below is the tested contract the job will call:
+Consumes the canonical HorneroOS/hornero catalogue (`kernelProviders`,
+`kernels`, `performanceProfiles`, `bootloaders`, `capabilities`) via
+`scripts/installation_plan.py`. The CLI below is the tested contract:
 
     resolve-installation.py --catalogue catalogue.yaml \
         --selection selection.json --output plan.json
