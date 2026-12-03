@@ -56,10 +56,17 @@ def prepare_private_cache(path: Path) -> Path:
     return path
 
 
-def load_product_root(lock: dict, source: Path | None, cache_dir: Path) -> Path:
+def load_product_root(
+    lock: dict,
+    source: Path | None,
+    cache_dir: Path,
+    *,
+    allow_unpinned_source: bool = False,
+) -> Path:
     if source:
         root = source.resolve()
-        verify_product_source(root, lock)
+        if not allow_unpinned_source:
+            verify_product_source(root, lock)
         return root
     url = lock["product"]["repository"].removesuffix(".git")
     revision = lock["product"]["revision"]
@@ -298,7 +305,7 @@ def choices(root: Path, candidate_studio: bool = False, candidate_gaming: bool =
             else:
                 label = edition["title"]
             profile_package = f"hornero-profile-{edition_id}-{backend}" if backend else f"hornero-profile-{edition_id}"
-            result.append({
+            option = {
                 "id": f"{edition_id}-{backend}" if backend else edition_id,
                 "name": label,
                 "description": description(edition_id, backend, maturity, backend_maturity),
@@ -310,7 +317,12 @@ def choices(root: Path, candidate_studio: bool = False, candidate_gaming: bool =
                 "maturity": maturity,
                 "compositorMaturity": backend_maturity,
                 "isDefault": bool(edition_id == "desktop" and compositor and backend == compositor.get("default")),
-            })
+            }
+            if edition.get("defaultPerformanceProfile"):
+                option["defaultPerformanceProfile"] = edition["defaultPerformanceProfile"]
+            if edition.get("recommendedPerformanceProfiles"):
+                option["recommendedPerformanceProfiles"] = list(edition["recommendedPerformanceProfiles"])
+            result.append(option)
     if candidate_studio or candidate_gaming or candidate_recovery:
         desktop = next((c for c in result if c["id"] == "desktop-hyprland"), None)
         if desktop is None:
@@ -398,7 +410,7 @@ def description(edition: str, compositor: str | None, maturity: str, backend_mat
 
 
 def composable_catalogue(catalogue: dict) -> dict | None:
-    """Catalogue kernel/bootloader/capability maps, or None if absent.
+    """Catalogue kernel/bootloader/capability/performance maps, or None if absent.
 
     The pinned catalogue is the only source. When it does not yet ship
     these maps the composable choosers are not rendered and the current
@@ -409,14 +421,16 @@ def composable_catalogue(catalogue: dict) -> dict | None:
     if not kernels or not bootloaders:
         return None
     return {
+        "kernelProviders": catalogue.get("kernelProviders") or {},
         "kernels": kernels,
+        "performanceProfiles": catalogue.get("performanceProfiles") or {},
         "bootloaders": bootloaders,
         "capabilities": catalogue.get("capabilities") or {},
     }
 
 
 def render_composable_choosers(output_dir: Path, catalogue: dict) -> list[str]:
-    """Render kernel/bootloader/capability choosers from catalogue maps."""
+    """Render kernel/bootloader/capability/performance choosers from catalogue maps."""
     import sys as _sys
 
     _sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -429,6 +443,34 @@ def render_composable_choosers(output_dir: Path, catalogue: dict) -> list[str]:
     defaults = [k for k, v in maps["kernels"].items() if v.get("default")]
     if len(defaults) > 1:
         raise ValueError(f"catalogue must have at most one default kernel; found {defaults}")
+    kernel_items = []
+    for kernel_id, entry in maps["kernels"].items():
+        provider = entry.get("provider", "arch-official")
+        maturity = entry.get("maturity", "supported")
+        flags = []
+        if entry.get("schedExt"):
+            flags.append("sched_ext")
+        if entry.get("eacSigned"):
+            flags.append("EAC-signed")
+        notes = entry.get("notes") or f"Kernel {kernel_id}."
+        meta = f"Provider: {provider}; maturity: {maturity}"
+        if flags:
+            meta += f"; features: {', '.join(flags)}"
+        kernel_items.append(
+            {
+                "id": kernel_id,
+                "name": kernel_id + (" (primary default)" if entry.get("default") else ""),
+                "description": f"{notes} ({meta})",
+                "provider": provider,
+                "maturity": maturity,
+                "eacSigned": bool(entry.get("eacSigned", False)),
+                "schedExt": bool(entry.get("schedExt", False)),
+                "packages": [
+                    *entry.get("packages", []),
+                    *([entry["headers"]] if entry.get("headers") else []),
+                ],
+            }
+        )
     kernel_conf = {
         "mode": "requiredmultiple",
         "method": "packages",
@@ -436,18 +478,7 @@ def render_composable_choosers(output_dir: Path, catalogue: dict) -> list[str]:
         "labels": {
             "step": "Kernels (Ctrl-click to select multiple; primary listed first)"
         },
-        "items": [
-            {
-                "id": kernel_id,
-                "name": kernel_id + (" (primary default)" if entry.get("default") else ""),
-                "description": f"Kernel {kernel_id}.",
-                "packages": [
-                    *entry.get("packages", []),
-                    *([entry["headers"]] if entry.get("headers") else []),
-                ],
-            }
-            for kernel_id, entry in maps["kernels"].items()
-        ],
+        "items": kernel_items,
     }
     (output_dir / "packagechooser-kernel.conf").write_text(
         yaml.safe_dump(kernel_conf, sort_keys=False, allow_unicode=True), encoding="utf-8"
@@ -504,12 +535,45 @@ def render_composable_choosers(output_dir: Path, catalogue: dict) -> list[str]:
             encoding="utf-8",
         )
         written.append("packagechooser-capabilities.conf")
+
+    if maps["performanceProfiles"]:
+        perf_defaults = [
+            pid for pid, entry in maps["performanceProfiles"].items() if entry.get("default")
+        ]
+        perf_items = []
+        for pid, entry in maps["performanceProfiles"].items():
+            sched = entry.get("scxScheduler") or "native EEVDF"
+            power = entry.get("powerProfile", "balanced")
+            slice_name = entry.get("systemdSlice", "user.slice")
+            perf_items.append(
+                {
+                    "id": pid,
+                    "name": entry.get("title", pid),
+                    "description": (
+                        f"Scheduler: {sched}; power: {power}; slice: {slice_name}."
+                        + (" Requires linux-cachyos-eac + Secure Boot for EAC." if entry.get("requiresRebootForEac") else "")
+                    ),
+                }
+            )
+        perf_conf = {
+            "mode": "required",
+            "method": "legacy",
+            "default": perf_defaults[0] if perf_defaults else "balanced",
+            "labels": {"step": "Performance profile"},
+            "items": perf_items,
+        }
+        (output_dir / "packagechooser-performance.conf").write_text(
+            yaml.safe_dump(perf_conf, sort_keys=False, allow_unicode=True),
+            encoding="utf-8",
+        )
+        written.append("packagechooser-performance.conf")
     return written
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--product-source", type=Path, help="use a local Hornero checkout instead of the pinned source")
+    parser.add_argument("--allow-unpinned-source", action="store_true", help="skip SHA verification when rendering from a local unreleased Hornero worktree")
     parser.add_argument("--output", type=Path, default=OUTPUT)
     parser.add_argument("--cache-dir", type=Path, default=Path.home() / ".cache" / "hornero-installer")
     parser.add_argument("--profile-packages-dir", type=Path, help="also render one profile metadata package per install choice")
@@ -518,8 +582,15 @@ def main() -> int:
     parser.add_argument("--candidate-recovery", action="store_true", help="also render the Desktop recovery candidate choice (opt-in snapshots capability) for a candidate/testing ISO (never for a release build)")
     parser.add_argument("--composable-choosers", action="store_true", help="also render kernel/bootloader/capability choosers from the catalogue maps (only once settings.conf wires them; default off so shipped modules stay inert-free)")
     args = parser.parse_args()
+    if args.allow_unpinned_source and not args.product_source:
+        parser.error("--allow-unpinned-source requires --product-source")
     lock = yaml.safe_load(LOCK_PATH.read_text(encoding="utf-8"))
-    root = load_product_root(lock, args.product_source, args.cache_dir.expanduser().absolute())
+    root = load_product_root(
+        lock,
+        args.product_source,
+        args.cache_dir.expanduser().absolute(),
+        allow_unpinned_source=args.allow_unpinned_source,
+    )
     options = choices(root, candidate_studio=args.candidate_studio, candidate_gaming=args.candidate_gaming, candidate_recovery=args.candidate_recovery)
     if args.profile_packages_dir:
         output_dir = args.profile_packages_dir.expanduser().absolute()

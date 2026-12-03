@@ -1,22 +1,172 @@
-# Allowlist for system selections (HorneroOS/installer PR-B).
-# Only values listed here may be selected. Kernels mirror the pinned
-# HorneroOS/hornero catalogue kernel ids; themes mirror the only
-# appearance the pinned catalogue ships today. Anything else is
-# rejected by apply-system-plan.py instead of becoming a UI choice
-# that does nothing.
+# Allowlist for system selections (HorneroOS/installer PR-B & Performance Platform).
+# Only values listed here may be selected. Kernel providers, kernels,
+# performance profiles, bootloaders, and gaming launchers mirror the
+# canonical HorneroOS/hornero catalogue (`editions/catalogue.yaml`).
+# Anything else is rejected by apply-system-plan.py instead of becoming
+# a UI choice that does nothing.
+kernelProviders:
+  arch-official:
+    title: Arch Linux Official Repositories
+    repos: [core, extra]
+    keyring: archlinux-keyring
+    sigLevel: Required DatabaseOptional
+    repositoryLevel: 0
+    default: true
+  cachyos:
+    title: CachyOS Upstream Repositories
+    repos: [cachyos, cachyos-v3, cachyos-v4, cachyos-znver4]
+    keyring: cachyos-keyring
+    signingKeyId: F3B607488DB35A47
+    signingKeyFingerprint: 882DCFE48E2051D48E2562ABF3B607488DB35A47
+    sigLevel: Required DatabaseOptional
+    repositoryLevel: 1
+    default: false
+    allowlistedKernelPackages:
+      - linux-cachyos
+      - linux-cachyos-headers
+      - linux-cachyos-lts
+      - linux-cachyos-lts-headers
+      - linux-cachyos-bore
+      - linux-cachyos-bore-headers
+      - linux-cachyos-hardened
+      - linux-cachyos-hardened-headers
+      - linux-cachyos-eac
+      - linux-cachyos-eac-headers
+      - linux-cachyos-nvidia-open
+      - linux-cachyos-lts-nvidia-open
+      - linux-cachyos-bore-nvidia-open
+      - linux-cachyos-eac-nvidia-open
+      - cachyos-keyring
+      - cachyos-mirrorlist
+      - cachyos-eac-signing-key
+      - systemd-boot-cachyos-signed
+    allowlistedPerfPackages:
+      - scx-scheds
+      - scx-tools
 kernels:
   linux:
     package: linux
     headers: linux-headers
+    provider: arch-official
+    repositoryLevel: 0
+    maturity: supported
+    eacSigned: false
+    schedExt: true
   linux-lts:
     package: linux-lts
     headers: linux-lts-headers
+    provider: arch-official
+    repositoryLevel: 0
+    maturity: supported
+    eacSigned: false
+    schedExt: true
   linux-zen:
     package: linux-zen
     headers: linux-zen-headers
+    provider: arch-official
+    repositoryLevel: 0
+    maturity: supported
+    eacSigned: false
+    schedExt: true
   linux-hardened:
     package: linux-hardened
     headers: linux-hardened-headers
+    provider: arch-official
+    repositoryLevel: 0
+    maturity: supported
+    eacSigned: false
+    schedExt: false
+  linux-cachyos:
+    package: linux-cachyos
+    headers: linux-cachyos-headers
+    provider: cachyos
+    repositoryLevel: 1
+    maturity: preview
+    eacSigned: false
+    schedExt: true
+  linux-cachyos-lts:
+    package: linux-cachyos-lts
+    headers: linux-cachyos-lts-headers
+    provider: cachyos
+    repositoryLevel: 1
+    maturity: preview
+    eacSigned: false
+    schedExt: true
+  linux-cachyos-bore:
+    package: linux-cachyos-bore
+    headers: linux-cachyos-bore-headers
+    provider: cachyos
+    repositoryLevel: 1
+    maturity: preview
+    eacSigned: false
+    schedExt: true
+  linux-cachyos-hardened:
+    package: linux-cachyos-hardened
+    headers: linux-cachyos-hardened-headers
+    provider: cachyos
+    repositoryLevel: 1
+    maturity: experimental
+    eacSigned: false
+    schedExt: true
+  linux-cachyos-eac:
+    package: linux-cachyos-eac
+    headers: linux-cachyos-eac-headers
+    provider: cachyos
+    repositoryLevel: 1
+    maturity: experimental
+    eacSigned: true
+    schedExt: true
+    requiresEacBootArtifacts: true
+performanceProfiles:
+  balanced:
+    title: Balanced
+    default: true
+    scxScheduler: null
+    powerProfile: balanced
+    systemdSlice: user.slice
+    requiresRebootForEac: false
+  performance:
+    title: Performance
+    default: false
+    scxScheduler: scx_bpfland
+    powerProfile: performance
+    systemdSlice: user.slice
+    requiresRebootForEac: false
+  development:
+    title: Development
+    default: false
+    scxScheduler: scx_rusty
+    powerProfile: balanced
+    systemdSlice: app-agents.slice
+    requiresRebootForEac: false
+  studio:
+    title: Studio
+    default: false
+    scxScheduler: scx_lavd
+    powerProfile: performance
+    systemdSlice: app-studio.slice
+    requiresRebootForEac: false
+  gaming:
+    title: Gaming
+    default: false
+    scxScheduler: scx_lavd
+    powerProfile: performance
+    systemdSlice: app-games.slice
+    requiresRebootForEac: false
+  competitive-gaming:
+    title: Competitive Gaming (EAC)
+    default: false
+    scxScheduler: scx_flash
+    powerProfile: performance
+    systemdSlice: app-games.slice
+    requiresRebootForEac: true
+  battery:
+    title: Battery
+    default: false
+    scxScheduler: scx_cosmos
+    powerProfile: power-saver
+    systemdSlice: user.slice
+    requiresRebootForEac: false
 # Bootloaders: GRUB everywhere; systemd-boot only on UEFI with an
 # ESP of at least systemdBootEspMiB (enforced by apply-system-plan.py
 # before the package transaction and by the HorneroSystem page before
@@ -28,6 +178,53 @@ systemdBootEspMiB: 1024
 systemdBootPerKernelMiB: 256
 grubEspMiB: 1024
 grubPerKernelMiB: 256
+eacSecureBootModes:
+  standard:
+    title: Standard Boot
+    requiresUefi: false
+    separateEacEntry: false
+  eac-ready:
+    title: Competitive Gaming / EAC Linux v2 Ready (UEFI)
+    requiresUefi: true
+    separateEacEntry: true
+    isolatedEspPath: /boot/EFI/hornero-eac/systemd-bootx64.efi
+    loaderEntryPath: /boot/loader/entries/hornero-competitive-gaming-eac.conf
+    uefiLabel: HorneroOS Competitive Gaming (EAC Linux v2)
+    signedBootPackages:
+      - cachyos-eac-signing-key
+      - systemd-boot-cachyos-signed
+    espMinMiB: 1024
+    forbidSbctlAutosign: true
+    forbidGrubChainload: true
+gamingLaunchers:
+  steam:
+    title: Steam
+    proprietary: true
+    requiresConsent: true
+    installMethod: pacman-repository-opt-in
+    packages:
+      - steam
+  lutris:
+    title: Lutris
+    proprietary: false
+    requiresConsent: false
+    installMethod: pacman-repository-opt-in
+    packages:
+      - lutris
+  heroic-games-launcher:
+    title: Heroic Games Launcher
+    proprietary: false
+    requiresConsent: false
+    installMethod: flatpak-deferred
+    deferredBackend: flatpak
+    packages: []
+  epic-games-launcher:
+    title: Epic Games Launcher
+    proprietary: true
+    requiresConsent: true
+    installMethod: guided-deferred
+    deferredBackend: guided
+    packages: []
 # Swap: `partition` maps to the partition module's `small` choice. It
 # is offered only without LUKS: with LUKS the swap partition needs
 # the mkinitcpio openswap hook, which is not pinned in the Hornero
@@ -54,3 +251,191 @@ themes:
   - hornero-signal-night
 shellPresets:
   - cockpit
+editions:
+  desktop:
+    title: HorneroOS Desktop
+    title_es: HorneroOS Escritorio
+    maturity: supported
+    role: desktop
+    defaultPerformanceProfile: balanced
+    defaultNest: signal-night
+  studio:
+    title: HorneroOS Studio
+    title_es: HorneroOS Estudio
+    maturity: supported
+    role: creative-workstation
+    defaultPerformanceProfile: studio
+    defaultNest: studio
+  gaming:
+    title: HorneroOS Gaming
+    title_es: HorneroOS Gaming
+    maturity: supported
+    role: gaming-workstation
+    defaultPerformanceProfile: gaming
+    defaultNest: gaming
+  server:
+    title: HorneroOS Server (Planned)
+    title_es: HorneroOS Servidor (Planificado)
+    maturity: planned
+    role: server
+    defaultPerformanceProfile: balanced
+    defaultNest: null
+  agents:
+    title: HorneroOS Agents (Planned)
+    title_es: HorneroOS Agentes (Planificado)
+    maturity: planned
+    role: agent-host
+    defaultPerformanceProfile: development
+    defaultNest: null
+compositors:
+  hyprland:
+    title: Hyprland
+    maturity: supported
+    default: true
+  niri:
+    title: Niri
+    maturity: supported
+    default: false
+  labwc:
+    title: labwc (Planned)
+    maturity: planned
+    default: false
+personalities:
+  - signal
+  - cozy
+  - kawaii
+  - quiet
+  - neo
+  - arcade
+starterNests:
+  signal-night:
+    title: Signal Night
+    title_es: Signal Noche
+    personality: signal
+    appearanceMode: hornero-signal-night
+    layoutPreset: cockpit
+    experienceMode: signal
+    recommendedExtensions: [hornero-system-insight, hornero-network-scope, hornero-git-board]
+  cozy-desktop:
+    title: Cozy Desktop
+    title_es: Escritorio Cozy
+    personality: cozy
+    appearanceMode: hornero-signal-night
+    layoutPreset: hornero-left
+    experienceMode: everyday
+    recommendedExtensions: [hornero-calendar, hornero-weather, hornero-quick-notes]
+  kawaii-desktop:
+    title: Kawaii Desktop
+    title_es: Escritorio Kawaii
+    personality: kawaii
+    appearanceMode: jacaranda
+    layoutPreset: dock-bottom
+    experienceMode: everyday
+    recommendedExtensions: [hornero-capi, hornero-emoji, hornero-now-playing]
+  professional-light:
+    title: Professional Light
+    title_es: Profesional Claro
+    personality: quiet
+    appearanceMode: hornero-signal-alabaster
+    layoutPreset: hornero-left
+    experienceMode: focus
+    recommendedExtensions: [hornero-agenda, hornero-pomodoro, hornero-world-clock]
+  studio:
+    title: Studio
+    title_es: Estudio
+    personality: signal
+    appearanceMode: hornero-signal-night
+    layoutPreset: cockpit
+    experienceMode: studio
+    recommendedExtensions: [hornero-studio-audio, hornero-audio-deck, hornero-equalizer, hornero-metronome]
+  gaming:
+    title: Gaming
+    title_es: Gaming
+    personality: arcade
+    appearanceMode: hornero-signal-night
+    layoutPreset: cockpit-clear
+    experienceMode: gaming
+    recommendedExtensions: [hornero-gaming-hud, hornero-game-library, hornero-bitin]
+extensionProfiles:
+  base-graphical:
+    title: Base Graphical Essentials
+    title_es: Esenciales gráficos base
+    packageName: hornero-plugins-base
+    compatibleEditions: [desktop, studio, gaming]
+    preinstalledByDefault: true
+    entries:
+      - hornero-clipboard
+      - hornero-now-playing
+      - hornero-volume
+      - hornero-weather
+      - hornero-ai-usage
+      - hornero-bitin
+      - hornero-capi
+      - hornero-battery
+      - hornero-device-battery
+      - hornero-microphone
+      - hornero-audio-deck
+      - hornero-system-insight
+      - hornero-network-scope
+      - hornero-calendar
+      - hornero-agenda
+      - hornero-countdown
+      - hornero-disk-usage
+      - hornero-elsewhen
+      - hornero-emoji
+      - hornero-equalizer
+      - hornero-pomodoro
+      - hornero-quick-notes
+      - hornero-toolbox
+      - hornero-uptime
+      - hornero-world-clock
+  developer:
+    title: Developer Profile Extensions
+    title_es: Extensiones de perfil desarrollador
+    packageName: hornero-plugins-developer
+    compatibleEditions: [desktop, studio, gaming]
+    preinstalledByDefault: false
+    entries:
+      - hornero-github-stats
+      - hornero-git-board
+      - hornero-forge-board
+      - hornero-containers
+      - hornero-port-watch
+  studio:
+    title: Studio Creative Extensions
+    title_es: Extensiones creativas Studio
+    packageName: hornero-plugins-studio
+    compatibleEditions: [studio]
+    preinstalledByDefault: true
+    entries:
+      - hornero-studio-audio
+      - hornero-studio-jobs
+      - hornero-metronome
+  gaming:
+    title: Gaming Essentials Extensions
+    title_es: Extensiones esenciales Gaming
+    packageName: hornero-plugins-gaming
+    compatibleEditions: [gaming]
+    preinstalledByDefault: true
+    entries:
+      - hornero-game-library
+      - hornero-gaming-hud
+  optional:
+    title: Optional Discoverable Extensions
+    title_es: Extensiones opcionales descubribles
+    packageName: hornero-plugins-optional
+    compatibleEditions: [desktop, studio, gaming]
+    preinstalledByDefault: false
+    entries:
+      - hornero-moon-phase
+      - hornero-tailscale
+workstationProfiles:
+  - minimal
+  - everyday-desktop
+  - work-productivity
+  - software-development
+  - ai-native-workstation
+  - creative-studio
+  - music-audio-production
+  - gaming
+  - education-research

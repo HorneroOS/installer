@@ -64,7 +64,7 @@ Presentation {
             channel: "00 · INSTALLING"
             numeral: "00"
             title: "HorneroOS is being installed"
-            body: "The base system is being copied first, then the edition you chose. This takes a while; keep the computer powered on. When it finishes, restart and remove the installation medium."
+            body: "The base system, selected kernel, and chosen edition are being installed and verified before restart. Keep power connected until verification completes, then reboot and remove the installation medium."
         }
 
     }
@@ -112,8 +112,8 @@ Presentation {
         Card {
             channel: "04 · AFTER FIRST BOOT"
             numeral: "04"
-            title: "Make it yours"
-            body: "Change bars, layouts and themes in the Control Center, or from a terminal with horneroctl. Report problems at github.com/HorneroOS/installer/issues so the next release is better."
+            title: "Continue cleanly on first boot"
+            body: "Switch personalities, Hornero Nests, sched-ext profiles, and kernels in the Control Center or via horneroctl. Offline or deferred Flatpak and guided apps wait safely in your onboarding queue for explicit review. Issues: github.com/HorneroOS/installer/issues."
         }
 
     }

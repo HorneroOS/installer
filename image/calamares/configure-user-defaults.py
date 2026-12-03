@@ -110,9 +110,7 @@ def _appearance_from_plan(root: Path) -> dict | None:
 
     Record-only handoff (same contract as the Studio selection):
     ~/.config/hornero/appearance.json is seeded once and never
-    overwritten. Only the theme the pinned catalogue ships today
-    (hornero-signal-night) can reach a plan; other themes are
-    rejected by apply-system-plan.py, never silently seeded.
+    overwritten.
     """
     plan = _load_json_dict(root / "usr/lib/hornero/installation-plan.json")
     if plan is None:
@@ -120,15 +118,65 @@ def _appearance_from_plan(root: Path) -> dict | None:
     appearance = (plan.get("selection") or {}).get("appearance")
     if not isinstance(appearance, dict) or not appearance.get("theme"):
         return None
-    return {
+    payload: dict[str, object] = {
         "schemaVersion": 1,
         "theme": appearance["theme"],
         "shellPreset": appearance.get("shellPreset", "cockpit"),
     }
+    if appearance.get("personality"):
+        payload["personality"] = appearance["personality"]
+    if appearance.get("starterNest"):
+        payload["starterNest"] = appearance["starterNest"]
+    return payload
 
 
 def _seed_appearance(root: Path, home: Path, uid: int, gid: int, appearance: dict) -> None:
     _seed_user_json(root, home, uid, gid, "appearance.json", appearance, "appearance")
+
+
+def _nest_selection_from_plan(root: Path) -> dict | None:
+    """Starter Hornero Nest and visual personality handoff from the plan."""
+    plan = _load_json_dict(root / "usr/lib/hornero/installation-plan.json")
+    if plan is None:
+        return None
+    nest_cfg = plan.get("nestConfig")
+    if isinstance(nest_cfg, dict) and nest_cfg.get("id"):
+        return {
+            "schemaVersion": 1,
+            "id": nest_cfg["id"],
+            "personality": nest_cfg.get("personality", "signal"),
+            "appearanceMode": nest_cfg.get("appearanceMode", "hornero-signal-night"),
+            "layoutPreset": nest_cfg.get("layoutPreset", "cockpit"),
+            "experienceMode": nest_cfg.get("experienceMode", "signal"),
+            "recommendedExtensions": list(nest_cfg.get("recommendedExtensions") or []),
+        }
+    appearance = (plan.get("selection") or {}).get("appearance") or {}
+    if appearance.get("starterNest") or appearance.get("personality"):
+        return {
+            "schemaVersion": 1,
+            "id": appearance.get("starterNest") or "signal-night",
+            "personality": appearance.get("personality") or "signal",
+            "appearanceMode": appearance.get("theme", "hornero-signal-night"),
+            "layoutPreset": appearance.get("shellPreset", "cockpit"),
+        }
+    return None
+
+
+def _extension_selection_from_plan(root: Path) -> dict | None:
+    """Official Hornero extension composition bundle handoff (consent-gated)."""
+    plan = _load_json_dict(root / "usr/lib/hornero/installation-plan.json")
+    if plan is None:
+        return None
+    ext_cfg = plan.get("extensionConfig")
+    if not isinstance(ext_cfg, dict) or not ext_cfg.get("profiles"):
+        return None
+    return {
+        "schemaVersion": 1,
+        "profiles": list(ext_cfg["profiles"]),
+        "recommendedEntries": list(ext_cfg.get("recommendedEntries") or []),
+        "requiresExplicitConsent": True,
+        "defaultEnabled": False,
+    }
 
 
 def _load_workstation_profiles(root: Path, profiles_path: Path | None = None) -> dict[str, dict]:
@@ -351,6 +399,8 @@ def configure_user_defaults(root: Path, profiles_path: Path | None = None) -> No
 
     selection = _studio_selection_from_profile(root)
     appearance = _appearance_from_plan(root)
+    nest_selection = _nest_selection_from_plan(root)
+    extension_selection = _extension_selection_from_plan(root)
     store_queue = _store_queue_from_target(root, profiles_path=profiles_path)
 
     for _, home, uid, gid in users:
@@ -397,6 +447,10 @@ def configure_user_defaults(root: Path, profiles_path: Path | None = None) -> No
             _seed_studio_selection(root, home, uid, gid, selection)
         if appearance is not None:
             _seed_appearance(root, home, uid, gid, appearance)
+        if nest_selection is not None:
+            _seed_user_json(root, home, uid, gid, "nest-selection.json", nest_selection, "nest selection")
+        if extension_selection is not None:
+            _seed_user_json(root, home, uid, gid, "extension-selection.json", extension_selection, "extension selection")
         if store_queue is not None:
             _seed_store_queue(root, home, uid, gid, store_queue)
 

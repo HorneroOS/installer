@@ -75,6 +75,108 @@ def detect_cpu_vendor(cpuinfo_text: str) -> tuple[str | None, str | None]:
     return (None, None)
 
 
+def detect_cpu_isa(cpuinfo_text: str) -> str:
+    """Detect x86-64 microarchitecture level from /proc/cpuinfo flags."""
+    flags: set[str] = set()
+    for line in cpuinfo_text.splitlines():
+        if line.lower().startswith("flags"):
+            _, _, rhs = line.partition(":")
+            flags.update(rhs.split())
+            break
+    v3_flags = {"avx", "avx2", "bmi1", "bmi2", "f16c", "fma", "movbe", "xsave"}
+    v4_flags = v3_flags | {"avx512f", "avx512bw", "avx512cd", "avx512dq", "avx512vl"}
+    if flags and v4_flags <= flags:
+        return "x86-64-v4"
+    if flags and v3_flags <= flags:
+        return "x86-64-v3"
+    return "x86-64-baseline"
+
+
+def detect_ram_mib(meminfo_path: Path = Path("/proc/meminfo")) -> int | None:
+    """Read total RAM in MiB from /proc/meminfo."""
+    try:
+        for line in meminfo_path.read_text(encoding="utf-8", errors="replace").splitlines():
+            if line.startswith("MemTotal:"):
+                parts = line.split()
+                if len(parts) >= 2 and parts[1].isdigit():
+                    return int(parts[1]) // 1024
+    except OSError:
+        pass
+    return None
+
+
+def detect_security_firmware(root: Path = Path("/")) -> dict:
+    """Read-only probe of UEFI, Secure Boot, TPM 2.0, and Windows dual-boot presence."""
+    efi_dir = root / "sys/firmware/efi"
+    firmware = "uefi" if efi_dir.is_dir() else "bios"
+    secure_boot = "unsupported" if firmware == "bios" else "unknown"
+    efivars = efi_dir / "efivars"
+    if firmware == "uefi" and efivars.is_dir():
+        for entry in efivars.glob("SecureBoot-*"):
+            try:
+                raw = entry.read_bytes()
+                if len(raw) >= 5:
+                    secure_boot = "enabled" if raw[4] == 1 else "disabled"
+                    break
+            except OSError:
+                pass
+    tpm2 = (root / "dev/tpmrm0").exists() or (root / "dev/tpm0").exists()
+    windows_dual_boot = (root / "boot/EFI/Microsoft/Boot/bootmgfw.efi").is_file()
+    return {
+        "firmware": firmware,
+        "secureBoot": secure_boot,
+        "tpm2": tpm2,
+        "windowsDualBoot": windows_dual_boot,
+    }
+
+
+def recommend_system_profile(hardware: dict, edition: str = "desktop") -> dict:
+    """Compute honest, hardware-aware kernel and performance recommendations."""
+    firmware = hardware.get("firmware", "uefi")
+    isa = hardware.get("cpuIsa", "x86-64-baseline")
+    vendors = hardware.get("vendors") or []
+    ram_mib = hardware.get("ramMiB") or 0
+    on_battery = bool(hardware.get("onBattery", False))
+
+    provider = "arch-official"
+    primary_kernel = "linux"
+    fallback_kernel = "linux-lts" if ram_mib >= 4096 else None
+    perf_profile = "balanced"
+    eac_mode = "standard"
+
+    if edition == "studio":
+        perf_profile = "studio"
+        primary_kernel = "linux-zen" if isa == "x86-64-baseline" else "linux"
+    elif edition == "gaming":
+        perf_profile = "gaming"
+        if firmware == "uefi" and isa in {"x86-64-v3", "x86-64-v4"}:
+            provider = "cachyos"
+            primary_kernel = "linux-cachyos"
+        else:
+            primary_kernel = "linux-zen"
+    elif on_battery:
+        perf_profile = "battery"
+
+    notes: list[str] = []
+    if "nvidia" in vendors:
+        notes.append(
+            "NVIDIA GPU detected: proprietary userspace requires explicit opt-in and nvidia-open/nvidia-open-dkms."
+        )
+    if firmware == "uefi" and hardware.get("tpm2"):
+        notes.append(
+            "UEFI + TPM 2.0 detected: compatible with LUKS2 recovery and isolated EAC UEFI boot."
+        )
+    return {
+        "kernelProvider": provider,
+        "primaryKernel": primary_kernel,
+        "fallbackKernel": fallback_kernel,
+        "performanceProfile": perf_profile,
+        "eacMode": eac_mode,
+        "bootloader": "grub",
+        "notes": notes,
+    }
+
+
 def probe(lspci_text: str | None = None) -> dict:
     if lspci_text is None:
         try:
@@ -89,8 +191,10 @@ def probe(lspci_text: str | None = None) -> dict:
 def probe_hardware(
     lspci_text: str | None = None,
     cpuinfo_text: str | None = None,
+    *,
+    root: Path = Path("/"),
 ) -> dict:
-    """Comprehensive hardware probe: GPU vendors, VM hypervisors, guest agents, CPU microcode."""
+    """Comprehensive hardware probe: GPU vendors, VM hypervisors, CPU ISA, firmware, TPM 2.0."""
     if lspci_text is None:
         try:
             lspci_text = subprocess.check_output(
@@ -111,14 +215,25 @@ def probe_hardware(
             if pkg not in guest_packages:
                 guest_packages.append(pkg)
     cpu_vendor, ucode_pkg = detect_cpu_vendor(cpuinfo_text)
-    return {
+    cpu_isa = detect_cpu_isa(cpuinfo_text)
+    ram_mib = detect_ram_mib(root / "proc/meminfo")
+    sec = detect_security_firmware(root)
+    result = {
         "schemaVersion": 2,
         "vendors": vendors,
         "vmHypervisors": hypervisors,
         "guestPackages": guest_packages,
         "cpuVendor": cpu_vendor,
+        "cpuIsa": cpu_isa,
         "microcodePackage": ucode_pkg,
+        "ramMiB": ram_mib,
+        "firmware": sec["firmware"],
+        "secureBoot": sec["secureBoot"],
+        "tpm2": sec["tpm2"],
+        "windowsDualBoot": sec["windowsDualBoot"],
     }
+    result["recommendation"] = recommend_system_profile(result)
+    return result
 
 
 def main() -> int:

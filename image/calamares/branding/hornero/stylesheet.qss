@@ -104,6 +104,39 @@ QLabel[severity="warning"],
     padding: 8px 12px;
 }
 
+#noteLabel {
+    background-color: #163345;
+    color: #D6EFFC;
+    border: 1px solid #8BCEF0;
+    border-left: 3px solid #8BCEF0;
+    border-radius: 3px;
+    padding: 8px 12px;
+}
+
+#hardwareBanner {
+    background-color: #10151C;
+    color: #E6EBF1;
+    border: 1px solid #2D3B4B;
+    border-radius: 3px;
+    padding: 8px 10px;
+}
+
+QToolButton#advancedToggle {
+    background-color: #1B2430;
+    color: #E6EBF1;
+    border: 1px solid #2D3B4B;
+    border-radius: 3px;
+    padding: 8px 12px;
+    text-align: left;
+    font-family: "IBM Plex Mono";
+}
+
+QToolButton#advancedToggle:checked {
+    background-color: #3D2B12;
+    color: #FFE0B0;
+    border-color: #F2AC52;
+}
+
 QLabel:disabled {
     color: #8999AB;
 }

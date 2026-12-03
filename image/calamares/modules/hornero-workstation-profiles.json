@@ -3,7 +3,7 @@
   "kind": "WorkstationProfiles",
   "schemaVersion": 1,
   "catalogSchemaVersion": 1,
-  "catalogVerifiedAt": "2026-11-28",
+  "catalogVerifiedAt": "2026-12-03",
   "defaultSelected": false,
   "critical": false,
   "profiles": [
@@ -52,6 +52,7 @@
         "zen-browser",
         "brave",
         "libreoffice",
+        "thunderbird",
         "signal",
         "telegram-desktop",
         "vlc",
@@ -69,6 +70,7 @@
       "archOfficialPackages": [
         "firefox",
         "libreoffice-fresh",
+        "thunderbird",
         "signal-desktop",
         "telegram-desktop",
         "vlc",
@@ -106,6 +108,7 @@
         "firefox",
         "libreoffice",
         "onlyoffice",
+        "thunderbird",
         "signal",
         "tailscale",
         "proton-vpn",
@@ -120,6 +123,7 @@
       "archOfficialPackages": [
         "firefox",
         "libreoffice-fresh",
+        "thunderbird",
         "signal-desktop",
         "tailscale",
         "proton-vpn-gtk-app"
@@ -335,7 +339,9 @@
         "retroarch"
       ],
       "proprietaryOptIn": [
-        "steam"
+        "steam",
+        "epic-games-launcher",
+        "fortnite"
       ],
       "archOfficialPackages": [
         "lutris",
