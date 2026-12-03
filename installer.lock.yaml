@@ -5,9 +5,9 @@ apiVersion: hornero.os/installer-lock/v1
 # local M2 catalogue rendering uses `--product-source <hornero> --allow-unpinned-source`.
 product:
   repository: https://github.com/HorneroOS/hornero.git
-  revision: dd2ce672187b0d3aeebc916d5d1561da26f5e0d6
-  catalogueSha256: 21d6b4a485478568d48686485ef967a37b346180acba18ee16887482c7d8ed39
-  resolverSha256: 8de6c1081ae713b8d4f85534c095628df817e0995bf5a6293b22e59a578003a1
+  revision: bec85869886cd4bf287b8e3dbd68c9a066766834
+  catalogueSha256: fb8fa2b5accaaaed62eb98f25e309b54ca033a0deb9fa804ce99597f71ec2605
+  resolverSha256: 619b9fa88540c2677a99bbb0829adc8f61714d62aef39c27d5afd865b027872b
   compatibleCatalogueSchema:
     kernelProviders: [arch-official, cachyos]
     performanceProfiles: [balanced, performance, development, studio, gaming, competitive-gaming, battery]

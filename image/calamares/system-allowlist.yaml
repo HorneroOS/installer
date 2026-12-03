@@ -17,7 +17,7 @@ kernelProviders:
     repos: [cachyos, cachyos-v3, cachyos-v4, cachyos-znver4]
     keyring: cachyos-keyring
     signingKeyId: F3B607488DB35A47
-    signingKeyFingerprint: 882D848B8DB35A47
+    signingKeyFingerprint: 882DCFE48E2051D48E2562ABF3B607488DB35A47
     sigLevel: Required DatabaseOptional
     repositoryLevel: 1
     default: false

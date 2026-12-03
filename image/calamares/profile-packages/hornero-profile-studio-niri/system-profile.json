@@ -1,0 +1,414 @@
+{
+  "apiVersion": "hornero.os/v1",
+  "edition": {
+    "appearance": {
+      "shellPreset": "cockpit",
+      "theme": "hornero-signal-night"
+    },
+    "audioModes": {
+      "advanced": {
+        "default": false,
+        "explicitOptIn": true,
+        "perInterfaceCalibration": true,
+        "presentsQuantumAsPhysicalLatency": false,
+        "quantum": "per-interface",
+        "rate": "per-interface",
+        "restoresPreviousStateOn": [
+          "disable",
+          "error",
+          "logout",
+          "reboot"
+        ],
+        "title": "Advanced"
+      },
+      "balanced": {
+        "default": true,
+        "explicitOptIn": false,
+        "presentsQuantumAsPhysicalLatency": false,
+        "quantum": "follow-device",
+        "rate": "follow-device",
+        "restoresPreviousStateOn": [
+          "disable",
+          "error",
+          "logout",
+          "reboot"
+        ],
+        "title": "Balanced"
+      },
+      "low-latency": {
+        "default": false,
+        "explicitOptIn": true,
+        "presentsQuantumAsPhysicalLatency": false,
+        "quantum": "smallest-supported",
+        "rate": "follow-device",
+        "restoresPreviousStateOn": [
+          "disable",
+          "error",
+          "logout",
+          "reboot"
+        ],
+        "title": "Low Latency"
+      }
+    },
+    "compositor": "niri",
+    "compositorMaturity": "supported",
+    "edition": "studio",
+    "maturity": "supported",
+    "optionalIntegrations": [
+      {
+        "id": "reaper",
+        "licensing": "proprietary-user-license",
+        "provenance": {
+          "installMethod": "pacman-repository-opt-in",
+          "licenseClass": "proprietary",
+          "licenses": [
+            "LicenseRef-EULA"
+          ],
+          "notes": "Proprietary DAW distributed free of charge by Cockos under its own EULA. Opt-in only; HorneroOS ships no license and grants no usage rights beyond the vendor's terms.",
+          "optional": true,
+          "source": "arch-extra",
+          "sourceUrl": "https://archlinux.org/packages/extra/x86_64/reaper/",
+          "support": "planned"
+        },
+        "source": "arch-extra"
+      },
+      {
+        "id": "yabridge",
+        "licensing": "user-supplied-windows-vst",
+        "provenance": {
+          "installMethod": "pacman-repository-opt-in",
+          "licenseClass": "open-source",
+          "licenses": [
+            "GPL-3.0-or-later"
+          ],
+          "notes": "Windows VST compatibility layer. Requires Wine and Windows plugins the user has legally obtained; HorneroOS supplies neither Wine configuration nor any plugin.",
+          "optional": true,
+          "source": "arch-extra",
+          "sourceUrl": "https://archlinux.org/packages/extra/x86_64/yabridge/",
+          "support": "planned"
+        },
+        "source": "arch-extra"
+      }
+    ],
+    "optionalPackages": [],
+    "packageProvenance": {
+      "ardour": {
+        "installMethod": "pacman-repository",
+        "licenseClass": "open-source",
+        "licenses": [
+          "CC0-1.0",
+          "GPL-2.0-or-later",
+          "GPL-3.0-or-later",
+          "MIT"
+        ],
+        "optional": false,
+        "source": "arch-extra",
+        "sourceUrl": "https://archlinux.org/packages/extra/x86_64/ardour/",
+        "support": "planned"
+      },
+      "blender": {
+        "installMethod": "pacman-repository",
+        "licenseClass": "open-source",
+        "licenses": [
+          "Apache-2.0",
+          "BSD-2-Clause",
+          "BSD-3-Clause",
+          "GPL-2.0-or-later",
+          "GPL-3.0-or-later",
+          "LGPL-2.1-or-later",
+          "MIT",
+          "MPL-2.0",
+          "Zlib"
+        ],
+        "optional": false,
+        "source": "arch-extra",
+        "sourceUrl": "https://archlinux.org/packages/extra/x86_64/blender/",
+        "support": "planned"
+      },
+      "ffmpeg": {
+        "installMethod": "pacman-repository",
+        "licenseClass": "open-source",
+        "licenses": [
+          "GPL-3.0-only"
+        ],
+        "optional": false,
+        "source": "arch-extra",
+        "sourceUrl": "https://archlinux.org/packages/extra/x86_64/ffmpeg/",
+        "support": "planned"
+      },
+      "guitarix": {
+        "installMethod": "pacman-repository",
+        "licenseClass": "open-source",
+        "licenses": [
+          "GPL-2.0-or-later",
+          "GPL-3.0-or-later",
+          "LGPL-3.0-or-later"
+        ],
+        "optional": false,
+        "source": "arch-extra",
+        "sourceUrl": "https://archlinux.org/packages/extra/x86_64/guitarix/",
+        "support": "planned"
+      },
+      "kdenlive": {
+        "installMethod": "pacman-repository",
+        "licenseClass": "open-source",
+        "licenses": [
+          "GPL-2.0-or-later"
+        ],
+        "optional": false,
+        "source": "arch-extra",
+        "sourceUrl": "https://archlinux.org/packages/extra/x86_64/kdenlive/",
+        "support": "planned"
+      },
+      "krita": {
+        "installMethod": "pacman-repository",
+        "licenseClass": "open-source",
+        "licenses": [
+          "GPL3"
+        ],
+        "optional": false,
+        "source": "arch-extra",
+        "sourceUrl": "https://archlinux.org/packages/extra/x86_64/krita/",
+        "support": "planned"
+      },
+      "lsp-plugins": {
+        "installMethod": "pacman-repository",
+        "licenseClass": "open-source",
+        "licenses": [
+          "LGPL-3.0-or-later"
+        ],
+        "optional": false,
+        "source": "arch-extra",
+        "sourceUrl": "https://archlinux.org/packages/extra/x86_64/lsp-plugins/",
+        "support": "planned"
+      },
+      "obs-studio": {
+        "installMethod": "pacman-repository",
+        "licenseClass": "open-source",
+        "licenses": [
+          "GPL-2.0-only"
+        ],
+        "optional": false,
+        "source": "arch-extra",
+        "sourceUrl": "https://archlinux.org/packages/extra/x86_64/obs-studio/",
+        "support": "planned"
+      },
+      "pipewire": {
+        "installMethod": "pacman-repository",
+        "licenseClass": "open-source",
+        "licenses": [
+          "LGPL-2.1-or-later",
+          "MIT"
+        ],
+        "optional": false,
+        "source": "arch-extra",
+        "sourceUrl": "https://archlinux.org/packages/extra/x86_64/pipewire/",
+        "support": "planned"
+      },
+      "pipewire-alsa": {
+        "installMethod": "pacman-repository",
+        "licenseClass": "open-source",
+        "licenses": [
+          "MIT"
+        ],
+        "optional": false,
+        "source": "arch-extra",
+        "sourceUrl": "https://archlinux.org/packages/extra/x86_64/pipewire-alsa/",
+        "support": "planned"
+      },
+      "pipewire-audio": {
+        "installMethod": "pacman-repository",
+        "licenseClass": "open-source",
+        "licenses": [
+          "MIT"
+        ],
+        "optional": false,
+        "source": "arch-extra",
+        "sourceUrl": "https://archlinux.org/packages/extra/x86_64/pipewire-audio/",
+        "support": "planned"
+      },
+      "pipewire-jack": {
+        "installMethod": "pacman-repository",
+        "licenseClass": "open-source",
+        "licenses": [
+          "GPL-2.0-only",
+          "LGPL-2.1-or-later",
+          "MIT"
+        ],
+        "optional": false,
+        "source": "arch-extra",
+        "sourceUrl": "https://archlinux.org/packages/extra/x86_64/pipewire-jack/",
+        "support": "planned"
+      },
+      "pipewire-pulse": {
+        "installMethod": "pacman-repository",
+        "licenseClass": "open-source",
+        "licenses": [
+          "MIT"
+        ],
+        "optional": false,
+        "source": "arch-extra",
+        "sourceUrl": "https://archlinux.org/packages/extra/x86_64/pipewire-pulse/",
+        "support": "planned"
+      },
+      "qpwgraph": {
+        "installMethod": "pacman-repository",
+        "licenseClass": "open-source",
+        "licenses": [
+          "GPL-2.0-or-later"
+        ],
+        "optional": false,
+        "source": "arch-extra",
+        "sourceUrl": "https://archlinux.org/packages/extra/x86_64/qpwgraph/",
+        "support": "planned"
+      },
+      "realtime-privileges": {
+        "installMethod": "pacman-repository",
+        "licenseClass": "open-source",
+        "licenses": [
+          "GPL-3.0-or-later"
+        ],
+        "optional": false,
+        "source": "arch-extra",
+        "sourceUrl": "https://archlinux.org/packages/extra/x86_64/realtime-privileges/",
+        "support": "planned"
+      },
+      "rtkit": {
+        "installMethod": "pacman-repository",
+        "licenseClass": "open-source",
+        "licenses": [
+          "GPL-3.0-or-later",
+          "MIT"
+        ],
+        "optional": false,
+        "source": "arch-extra",
+        "sourceUrl": "https://archlinux.org/packages/extra/x86_64/rtkit/",
+        "support": "planned"
+      },
+      "wireplumber": {
+        "installMethod": "pacman-repository",
+        "licenseClass": "open-source",
+        "licenses": [
+          "MIT"
+        ],
+        "optional": false,
+        "source": "arch-extra",
+        "sourceUrl": "https://archlinux.org/packages/extra/x86_64/wireplumber/",
+        "support": "planned"
+      }
+    },
+    "packageSets": [
+      "base",
+      "desktop",
+      "studio",
+      "compositor:niri"
+    ],
+    "packages": [
+      "base",
+      "linux",
+      "linux-firmware",
+      "sudo",
+      "btrfs-progs",
+      "cryptsetup",
+      "dosfstools",
+      "efibootmgr",
+      "e2fsprogs",
+      "grub",
+      "lvm2",
+      "zram-generator",
+      "hornero-shell",
+      "hornero-config",
+      "horneroctl-bin",
+      "pacman-contrib",
+      "fakeroot",
+      "polkit-gnome",
+      "quickshell",
+      "exo",
+      "kitty",
+      "thunar",
+      "networkmanager",
+      "xdg-desktop-portal",
+      "qt6ct",
+      "papirus-icon-theme",
+      "ttf-cascadia-code-nerd",
+      "ttf-ibm-plex",
+      "sddm",
+      "hornero-greeter",
+      "hornero-greeter-media-base",
+      "zsh",
+      "nano",
+      "pipewire",
+      "pipewire-audio",
+      "pipewire-alsa",
+      "pipewire-pulse",
+      "wireplumber",
+      "git",
+      "curl",
+      "wl-clipboard",
+      "cliphist",
+      "grim",
+      "slurp",
+      "brightnessctl",
+      "power-profiles-daemon",
+      "upower",
+      "libnotify",
+      "xdg-user-dirs",
+      "noto-fonts",
+      "noto-fonts-emoji",
+      "bubblewrap",
+      "gvfs",
+      "tumbler",
+      "flatpak",
+      "appstream",
+      "fuse2",
+      "xdg-desktop-portal-gtk",
+      "pamixer",
+      "playerctl",
+      "fastfetch",
+      "btop",
+      "cava",
+      "pipewire-jack",
+      "qpwgraph",
+      "ardour",
+      "guitarix",
+      "obs-studio",
+      "kdenlive",
+      "ffmpeg",
+      "blender",
+      "krita",
+      "realtime-privileges",
+      "rtkit",
+      "lsp-plugins",
+      "niri",
+      "xwayland-satellite",
+      "xdg-desktop-portal-gnome",
+      "bluez",
+      "bluez-utils"
+    ],
+    "performanceMode": {
+      "explicitOptIn": true,
+      "forbiddenOperations": [
+        "rt-kernel",
+        "irq-tuning",
+        "cpu-governor",
+        "gpu-tuning",
+        "io-scheduler",
+        "privilege-policy"
+      ],
+      "restoresPreviousStateOn": [
+        "timeout",
+        "cancel",
+        "error",
+        "reboot"
+      ],
+      "temporary": true,
+      "title": "Temporary Performance",
+      "usesPowerProfilesDaemon": true
+    },
+    "role": "creative-workstation",
+    "title": "HorneroOS Studio"
+  },
+  "kind": "InstalledProfile",
+  "profilePackage": "hornero-profile-studio-niri",
+  "sourceRevision": "bec85869886cd4bf287b8e3dbd68c9a066766834"
+}

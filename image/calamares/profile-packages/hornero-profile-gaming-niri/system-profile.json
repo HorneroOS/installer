@@ -1,0 +1,348 @@
+{
+  "apiVersion": "hornero.os/v1",
+  "edition": {
+    "appearance": {
+      "shellPreset": "cockpit",
+      "theme": "hornero-signal-night"
+    },
+    "audioModes": null,
+    "compositor": "niri",
+    "compositorMaturity": "supported",
+    "edition": "gaming",
+    "maturity": "supported",
+    "optionalIntegrations": [],
+    "optionalPackages": [],
+    "packageProvenance": {
+      "gamemode": {
+        "installMethod": "pacman-repository",
+        "licenseClass": "open-source",
+        "licenses": [
+          "BSD-3-Clause"
+        ],
+        "notes": "Feral Interactive GameMode daemon. Process-scoped and temporary; HorneroOS never enables it globally or persists its tweaks.",
+        "optional": false,
+        "source": "arch-extra",
+        "sourceUrl": "https://archlinux.org/packages/extra/x86_64/gamemode/",
+        "support": "planned"
+      },
+      "gamescope": {
+        "installMethod": "pacman-repository",
+        "licenseClass": "open-source",
+        "licenses": [
+          "BSD-2-Clause",
+          "BSD-3-Clause",
+          "LicenseRef-Reshade"
+        ],
+        "notes": "Valve Gamescope micro-compositor, available as a tool and as the handheld Gaming Session compositor. Never forced around every game; session use is hardware-qualified per device.",
+        "optional": false,
+        "source": "arch-extra",
+        "sourceUrl": "https://archlinux.org/packages/extra/x86_64/gamescope/",
+        "support": "planned"
+      },
+      "lib32-gamemode": {
+        "installMethod": "pacman-repository",
+        "licenseClass": "open-source",
+        "licenses": [
+          "BSD-3-Clause"
+        ],
+        "optional": false,
+        "source": "arch-multilib",
+        "sourceUrl": "https://archlinux.org/packages/multilib/x86_64/lib32-gamemode/",
+        "support": "planned"
+      },
+      "lib32-gst-plugins-base": {
+        "installMethod": "manual",
+        "licenseClass": "open-source",
+        "licenses": [
+          "LGPL-2.1-or-later"
+        ],
+        "notes": "AUR-only on Arch (dropped from multilib). Manual install only; HorneroOS never executes AUR build recipes on the user's behalf.",
+        "optional": true,
+        "source": "aur",
+        "sourceUrl": "https://aur.archlinux.org/packages/lib32-gst-plugins-base",
+        "support": "planned"
+      },
+      "lib32-mangohud": {
+        "installMethod": "pacman-repository",
+        "licenseClass": "open-source",
+        "licenses": [
+          "MIT"
+        ],
+        "optional": false,
+        "source": "arch-multilib",
+        "sourceUrl": "https://archlinux.org/packages/multilib/x86_64/lib32-mangohud/",
+        "support": "planned"
+      },
+      "lib32-mesa": {
+        "installMethod": "pacman-repository",
+        "licenseClass": "open-source",
+        "licenses": [
+          "MIT"
+        ],
+        "optional": false,
+        "source": "arch-multilib",
+        "sourceUrl": "https://archlinux.org/packages/multilib/x86_64/lib32-mesa/",
+        "support": "planned"
+      },
+      "lib32-pipewire": {
+        "installMethod": "pacman-repository",
+        "licenseClass": "open-source",
+        "licenses": [
+          "MIT"
+        ],
+        "optional": false,
+        "source": "arch-multilib",
+        "sourceUrl": "https://archlinux.org/packages/multilib/x86_64/lib32-pipewire/",
+        "support": "planned"
+      },
+      "lib32-vulkan-icd-loader": {
+        "installMethod": "pacman-repository",
+        "licenseClass": "open-source",
+        "licenses": [
+          "Apache-2.0"
+        ],
+        "optional": false,
+        "source": "arch-multilib",
+        "sourceUrl": "https://archlinux.org/packages/multilib/x86_64/lib32-vulkan-icd-loader/",
+        "support": "planned"
+      },
+      "lib32-vulkan-intel": {
+        "installMethod": "pacman-repository",
+        "licenseClass": "open-source",
+        "licenses": [
+          "MIT"
+        ],
+        "optional": false,
+        "source": "arch-multilib",
+        "sourceUrl": "https://archlinux.org/packages/multilib/x86_64/lib32-vulkan-intel/",
+        "support": "planned"
+      },
+      "lib32-vulkan-radeon": {
+        "installMethod": "pacman-repository",
+        "licenseClass": "open-source",
+        "licenses": [
+          "MIT"
+        ],
+        "optional": false,
+        "source": "arch-multilib",
+        "sourceUrl": "https://archlinux.org/packages/multilib/x86_64/lib32-vulkan-radeon/",
+        "support": "planned"
+      },
+      "mangohud": {
+        "installMethod": "pacman-repository",
+        "licenseClass": "open-source",
+        "licenses": [
+          "MIT"
+        ],
+        "notes": "Diagnostics and measurement overlay only; not a tuning tool.",
+        "optional": false,
+        "source": "arch-extra",
+        "sourceUrl": "https://archlinux.org/packages/extra/x86_64/mangohud/",
+        "support": "planned"
+      },
+      "mesa": {
+        "installMethod": "pacman-repository",
+        "licenseClass": "open-source",
+        "licenses": [
+          "MIT"
+        ],
+        "optional": false,
+        "source": "arch-extra",
+        "sourceUrl": "https://archlinux.org/packages/extra/x86_64/mesa/",
+        "support": "planned"
+      },
+      "protontricks": {
+        "installMethod": "pacman-repository",
+        "licenseClass": "open-source",
+        "licenses": [
+          "GPL-3.0-only"
+        ],
+        "optional": false,
+        "source": "arch-extra",
+        "sourceUrl": "https://archlinux.org/packages/extra/any/protontricks/",
+        "support": "planned"
+      },
+      "steam-devices": {
+        "installMethod": "pacman-repository",
+        "licenseClass": "open-source",
+        "licenses": [
+          "MIT"
+        ],
+        "notes": "Controller and VR device udev rules shipped with Steam; harmless without Steam installed and required for controller discovery.",
+        "optional": false,
+        "source": "arch-multilib",
+        "sourceUrl": "https://archlinux.org/packages/multilib/x86_64/steam-devices/",
+        "support": "planned"
+      },
+      "ttf-liberation": {
+        "installMethod": "pacman-repository",
+        "licenseClass": "open-source",
+        "licenses": [
+          "OFL-1.1"
+        ],
+        "optional": false,
+        "source": "arch-extra",
+        "sourceUrl": "https://archlinux.org/packages/extra/x86_64/ttf-liberation/",
+        "support": "planned"
+      },
+      "vulkan-icd-loader": {
+        "installMethod": "pacman-repository",
+        "licenseClass": "open-source",
+        "licenses": [
+          "Apache-2.0"
+        ],
+        "optional": false,
+        "source": "arch-extra",
+        "sourceUrl": "https://archlinux.org/packages/extra/x86_64/vulkan-icd-loader/",
+        "support": "planned"
+      },
+      "vulkan-intel": {
+        "installMethod": "pacman-repository",
+        "licenseClass": "open-source",
+        "licenses": [
+          "MIT"
+        ],
+        "optional": false,
+        "source": "arch-extra",
+        "sourceUrl": "https://archlinux.org/packages/extra/x86_64/vulkan-intel/",
+        "support": "planned"
+      },
+      "vulkan-radeon": {
+        "installMethod": "pacman-repository",
+        "licenseClass": "open-source",
+        "licenses": [
+          "MIT"
+        ],
+        "optional": false,
+        "source": "arch-extra",
+        "sourceUrl": "https://archlinux.org/packages/extra/x86_64/vulkan-radeon/",
+        "support": "planned"
+      },
+      "vulkan-tools": {
+        "installMethod": "pacman-repository",
+        "licenseClass": "open-source",
+        "licenses": [
+          "Apache-2.0"
+        ],
+        "optional": false,
+        "source": "arch-extra",
+        "sourceUrl": "https://archlinux.org/packages/extra/x86_64/vulkan-tools/",
+        "support": "planned"
+      },
+      "xorg-xwayland": {
+        "installMethod": "pacman-repository",
+        "licenseClass": "open-source",
+        "licenses": [
+          "MIT",
+          "X11"
+        ],
+        "optional": false,
+        "source": "arch-extra",
+        "sourceUrl": "https://archlinux.org/packages/extra/x86_64/xorg-xwayland/",
+        "support": "planned"
+      }
+    },
+    "packageSets": [
+      "base",
+      "desktop",
+      "gaming",
+      "compositor:niri"
+    ],
+    "packages": [
+      "base",
+      "linux",
+      "linux-firmware",
+      "sudo",
+      "btrfs-progs",
+      "cryptsetup",
+      "dosfstools",
+      "efibootmgr",
+      "e2fsprogs",
+      "grub",
+      "lvm2",
+      "zram-generator",
+      "hornero-shell",
+      "hornero-config",
+      "horneroctl-bin",
+      "pacman-contrib",
+      "fakeroot",
+      "polkit-gnome",
+      "quickshell",
+      "exo",
+      "kitty",
+      "thunar",
+      "networkmanager",
+      "xdg-desktop-portal",
+      "qt6ct",
+      "papirus-icon-theme",
+      "ttf-cascadia-code-nerd",
+      "ttf-ibm-plex",
+      "sddm",
+      "hornero-greeter",
+      "hornero-greeter-media-base",
+      "zsh",
+      "nano",
+      "pipewire",
+      "pipewire-audio",
+      "pipewire-alsa",
+      "pipewire-pulse",
+      "wireplumber",
+      "git",
+      "curl",
+      "wl-clipboard",
+      "cliphist",
+      "grim",
+      "slurp",
+      "brightnessctl",
+      "power-profiles-daemon",
+      "upower",
+      "libnotify",
+      "xdg-user-dirs",
+      "noto-fonts",
+      "noto-fonts-emoji",
+      "bubblewrap",
+      "gvfs",
+      "tumbler",
+      "flatpak",
+      "appstream",
+      "fuse2",
+      "xdg-desktop-portal-gtk",
+      "pamixer",
+      "playerctl",
+      "fastfetch",
+      "btop",
+      "cava",
+      "vulkan-icd-loader",
+      "lib32-vulkan-icd-loader",
+      "vulkan-tools",
+      "xorg-xwayland",
+      "steam-devices",
+      "gamemode",
+      "lib32-gamemode",
+      "gamescope",
+      "mangohud",
+      "lib32-mangohud",
+      "mesa",
+      "lib32-mesa",
+      "vulkan-radeon",
+      "lib32-vulkan-radeon",
+      "vulkan-intel",
+      "lib32-vulkan-intel",
+      "lib32-pipewire",
+      "ttf-liberation",
+      "protontricks",
+      "lib32-gst-plugins-base",
+      "niri",
+      "xwayland-satellite",
+      "xdg-desktop-portal-gnome",
+      "bluez",
+      "bluez-utils"
+    ],
+    "performanceMode": null,
+    "role": "gaming-workstation",
+    "title": "HorneroOS Gaming"
+  },
+  "kind": "InstalledProfile",
+  "profilePackage": "hornero-profile-gaming-niri",
+  "sourceRevision": "bec85869886cd4bf287b8e3dbd68c9a066766834"
+}

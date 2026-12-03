@@ -1,0 +1,13 @@
+# Generated from HorneroOS/hornero editions/catalogue.yaml; do not edit.
+pkgname=hornero-profile-desktop-niri
+pkgver=0.0.0.bec85869886cd4bf287b8e3dbd68c9a066766834
+pkgrel=1
+pkgdesc='Installed HorneroOS profile metadata for hornero-profile-desktop-niri'
+arch=('any')
+license=('CC0-1.0')
+source=('system-profile.json')
+sha256sums=('SKIP')
+package() {
+  install -Dm644 "$srcdir/system-profile.json" \
+    "$pkgdir/usr/lib/hornero/system-profile.json"
+}

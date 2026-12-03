@@ -1,0 +1,156 @@
+{
+  "apiVersion": "hornero.os/v1",
+  "edition": {
+    "appearance": {
+      "shellPreset": "cockpit",
+      "theme": "hornero-signal-night"
+    },
+    "audioModes": null,
+    "compositor": "hyprland",
+    "compositorMaturity": "supported",
+    "edition": "desktop",
+    "maturity": "supported",
+    "optionalIntegrations": [],
+    "optionalPackages": [],
+    "packageProvenance": {
+      "pipewire": {
+        "installMethod": "pacman-repository",
+        "licenseClass": "open-source",
+        "licenses": [
+          "LGPL-2.1-or-later",
+          "MIT"
+        ],
+        "optional": false,
+        "source": "arch-extra",
+        "sourceUrl": "https://archlinux.org/packages/extra/x86_64/pipewire/",
+        "support": "planned"
+      },
+      "pipewire-alsa": {
+        "installMethod": "pacman-repository",
+        "licenseClass": "open-source",
+        "licenses": [
+          "MIT"
+        ],
+        "optional": false,
+        "source": "arch-extra",
+        "sourceUrl": "https://archlinux.org/packages/extra/x86_64/pipewire-alsa/",
+        "support": "planned"
+      },
+      "pipewire-audio": {
+        "installMethod": "pacman-repository",
+        "licenseClass": "open-source",
+        "licenses": [
+          "MIT"
+        ],
+        "optional": false,
+        "source": "arch-extra",
+        "sourceUrl": "https://archlinux.org/packages/extra/x86_64/pipewire-audio/",
+        "support": "planned"
+      },
+      "pipewire-pulse": {
+        "installMethod": "pacman-repository",
+        "licenseClass": "open-source",
+        "licenses": [
+          "MIT"
+        ],
+        "optional": false,
+        "source": "arch-extra",
+        "sourceUrl": "https://archlinux.org/packages/extra/x86_64/pipewire-pulse/",
+        "support": "planned"
+      },
+      "wireplumber": {
+        "installMethod": "pacman-repository",
+        "licenseClass": "open-source",
+        "licenses": [
+          "MIT"
+        ],
+        "optional": false,
+        "source": "arch-extra",
+        "sourceUrl": "https://archlinux.org/packages/extra/x86_64/wireplumber/",
+        "support": "planned"
+      }
+    },
+    "packageSets": [
+      "base",
+      "desktop",
+      "compositor:hyprland"
+    ],
+    "packages": [
+      "base",
+      "linux",
+      "linux-firmware",
+      "sudo",
+      "btrfs-progs",
+      "cryptsetup",
+      "dosfstools",
+      "efibootmgr",
+      "e2fsprogs",
+      "grub",
+      "lvm2",
+      "zram-generator",
+      "hornero-shell",
+      "hornero-config",
+      "horneroctl-bin",
+      "pacman-contrib",
+      "fakeroot",
+      "polkit-gnome",
+      "quickshell",
+      "exo",
+      "kitty",
+      "thunar",
+      "networkmanager",
+      "xdg-desktop-portal",
+      "qt6ct",
+      "papirus-icon-theme",
+      "ttf-cascadia-code-nerd",
+      "ttf-ibm-plex",
+      "sddm",
+      "hornero-greeter",
+      "hornero-greeter-media-base",
+      "zsh",
+      "nano",
+      "pipewire",
+      "pipewire-audio",
+      "pipewire-alsa",
+      "pipewire-pulse",
+      "wireplumber",
+      "git",
+      "curl",
+      "wl-clipboard",
+      "cliphist",
+      "grim",
+      "slurp",
+      "brightnessctl",
+      "power-profiles-daemon",
+      "upower",
+      "libnotify",
+      "xdg-user-dirs",
+      "noto-fonts",
+      "noto-fonts-emoji",
+      "bubblewrap",
+      "gvfs",
+      "tumbler",
+      "flatpak",
+      "appstream",
+      "fuse2",
+      "xdg-desktop-portal-gtk",
+      "pamixer",
+      "playerctl",
+      "fastfetch",
+      "btop",
+      "cava",
+      "hyprland",
+      "hyprlock",
+      "hypridle",
+      "xdg-desktop-portal-hyprland",
+      "bluez",
+      "bluez-utils"
+    ],
+    "performanceMode": null,
+    "role": "desktop",
+    "title": "HorneroOS Desktop"
+  },
+  "kind": "InstalledProfile",
+  "profilePackage": "hornero-profile-desktop-hyprland",
+  "sourceRevision": "bec85869886cd4bf287b8e3dbd68c9a066766834"
+}
