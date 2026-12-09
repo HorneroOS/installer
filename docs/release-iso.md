@@ -80,7 +80,8 @@ receives `horneroos-<snapshot>-provisional-x86_64.iso`, its `.sha256` and a
 Do not sign an image that has not been booted. In a disposable VM with a
 4 GiB guest and blank virtual disks (UEFI and legacy BIOS):
 
-1. Boot menu appears (BIOS syslinux menu and UEFI GRUB menu, both with Hornero Signal theming).
+1. Boot menu appears (BIOS syslinux and UEFI GRUB, both with Hornero Signal
+   theming).
 2. The live session shows the Signal shell (Cockpit, amber on graphite): no
    literal icon words such as `waving_hand`, no clipped workspace indicator.
 3. The Welcome app renders Hornero Glyphs. Check `fc-list | grep -i plex`.

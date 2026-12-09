@@ -4,8 +4,8 @@ The live ISO has two boot paths (`image/archiso/profiledef.sh`):
 
 | Firmware | Loader | Themed |
 |---|---|---|
-| BIOS | syslinux `vesamenu.c32` | **Yes** - Hornero Signal (`image/archiso/syslinux/`) |
-| UEFI | GRUB (`uefi.grub`) | **Yes** - Hornero Signal (`image/archiso/grub/`) |
+| BIOS | syslinux `vesamenu.c32` | **Yes** - Signal (`image/archiso/syslinux/`) |
+| UEFI | GRUB (`uefi.grub`) | **Yes** - Signal (`image/archiso/grub/`) |
 
 ## BIOS (syslinux)
 
