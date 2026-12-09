@@ -44,6 +44,10 @@ output="$output_path"
 }
 [[ $(id -u) -eq 0 ]] || { echo 'Run mkarchiso from root inside the disposable build VM.' >&2; exit 1; }
 installer_revision=$(git -C "$ROOT" rev-parse --verify HEAD)
+if [[ -z "${SOURCE_DATE_EPOCH:-}" ]]; then
+  SOURCE_DATE_EPOCH=$(git -C "$ROOT" log -1 --format=%ct HEAD)
+  export SOURCE_DATE_EPOCH
+fi
 [[ -z "$(git -C "$ROOT" status --porcelain --untracked-files=normal)" ]] || {
   echo 'Refusing to build from a dirty installer checkout; commit or discard local changes first.' >&2
   exit 1

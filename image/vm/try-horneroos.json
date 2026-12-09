@@ -1,0 +1,39 @@
+{
+  "schema": "hornero.try.appliance/1",
+  "status": "gated-on-vm-build-and-r2-cdn",
+  "cdnBaseUrl": "https://releases.horneroos.com",
+  "defaultEdition": "desktop",
+  "defaultCompositor": "hyprland",
+  "defaultArch": "x86_64",
+  "artifactTemplate": "horneroos-{version}-{edition}-qemu-{arch}.qcow2.zst",
+  "gpgKeyFingerprint": "FCFBEE43925AB5429362278AE59EAB44AA2498DC",
+  "guestCapabilities": [
+    "virtio-gpu",
+    "spice-vdagent-compatible",
+    "qemu-guest-agent",
+    "zram-zstd",
+    "hornero-vm-gpu-detect"
+  ],
+  "recommendedVm": {
+    "ramMiB": 4096,
+    "cpus": 4,
+    "firmware": "uefi",
+    "diskFormat": "qcow2"
+  },
+  "platforms": {
+    "linux-kvm": {
+      "hypervisor": "qemu-kvm",
+      "launcher": "scripts/try-horneroos.sh"
+    },
+    "macos-utm-hvf": {
+      "hypervisor": "apple-hvf",
+      "launcher": "scripts/try-horneroos.sh",
+      "utmBuilder": "https://github.com/HorneroOS/playground/tree/main/launchers/utm"
+    },
+    "windows-qemu": {
+      "hypervisor": "whpx-or-wsl2-kvm",
+      "notes": "Extract .qcow2.zst and boot with QEMU UEFI (OVMF) + virtio-vga"
+    }
+  },
+  "playgroundRepo": "https://github.com/HorneroOS/playground"
+}
