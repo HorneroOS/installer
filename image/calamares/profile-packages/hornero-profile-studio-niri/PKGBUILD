@@ -1,6 +1,6 @@
 # Generated from HorneroOS/hornero editions/catalogue.yaml; do not edit.
 pkgname=hornero-profile-studio-niri
-pkgver=0.0.0.bec85869886cd4bf287b8e3dbd68c9a066766834
+pkgver=0.0.0.0a7f55cb1335b38bc9a012b1add7718edcc1b49c
 pkgrel=1
 pkgdesc='Installed HorneroOS profile metadata for hornero-profile-studio-niri'
 arch=('any')

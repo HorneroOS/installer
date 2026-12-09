@@ -5,14 +5,14 @@ apiVersion: hornero.os/installer-lock/v1
 # local M2 catalogue rendering uses `--product-source <hornero> --allow-unpinned-source`.
 product:
   repository: https://github.com/HorneroOS/hornero.git
-  revision: bec85869886cd4bf287b8e3dbd68c9a066766834
+  revision: 0a7f55cb1335b38bc9a012b1add7718edcc1b49c
   catalogueSha256: fb8fa2b5accaaaed62eb98f25e309b54ca033a0deb9fa804ce99597f71ec2605
   resolverSha256: 619b9fa88540c2677a99bbb0829adc8f61714d62aef39c27d5afd865b027872b
   compatibleCatalogueSchema:
     kernelProviders: [arch-official, cachyos]
     performanceProfiles: [balanced, performance, development, studio, gaming, competitive-gaming, battery]
 arch:
-  snapshot: 2026/10/10
+  snapshot: 2026/12/09
   architecture: x86_64
 calamares:
   version: 3.4.3
@@ -22,7 +22,7 @@ calamares:
   sha256: 78784e6018097e4fe74cbd8f1530929626dcecfe303e14383bc8c074feb34eec
 profileMedia:
   repository: https://github.com/HorneroOS/website
-  revision: 839578f2360d9f420238c1efe8d2910716db2b66
+  revision: 8e6c7b74548751a9882e508a3dbc24441d099e5c
   desktopPreview:
     source: assets/screenshots/certified/hornero-left.png
     sourceSha256: 7399bf19302ec337a3b43610cbd60a6418dc2c268f76aeb91d2424c3b88d07c4
@@ -32,23 +32,23 @@ aur:
   repository: https://aur.archlinux.org
   packages:
     hornero-config:
-      version: 0.12.0-1
-      revision: b590f5021cbb6b93bf2e714362969b5e2bfa70a5
+      version: 0.14.1-1
+      revision: 6c9c40f6a66d69f6b60d842ff49b48104f36bb3e
     horneroctl-bin:
-      version: 1:0.2.10-1
-      revision: 1f4f40d664e7b15129fcd4a473c737f932d87585
+      version: 1:0.3.1-1
+      revision: 0f80967c00189e61c63ad435582f7e03ee5227f5
     libcava:
       version: 1.0.0-1
       revision: 39403443c8208f5d9adaaed7c8347c439efe52cf
     hornero-shell:
-      version: 2.0.0-2
-      revision: 3b39d123e7817c971ac668b47f14418fb8739b55
+      version: 2.2.1-2
+      revision: 55a350dad109ccbf6ee73e86dd4c635532d3f62f
     hornero-greeter-media-base:
       version: 1.0.0-2
       revision: c0a14c163d1e7ba6ded53fa6a3cf0d05903c3c27
     hornero-greeter:
-      version: 1.4.0-1
-      revision: e1f84bf1f637e839816a21dae93e02ad7996b2f9
+      version: 1.6.0-1
+      revision: 75670b6bdfa6905bb17b7cddcb8720d6287a7a2d
     hornero-greeter-greetd:
-      version: 0.3.0-1
-      revision: 93b01f40ddfb1a8db0f48f1fcff4be40b09a3858
+      version: 0.5.0-1
+      revision: b6dad968d69aadbf4644d8fc26ae3c02a8682d13
