@@ -183,11 +183,14 @@ def test_build_vm_image_dry_run_editions(
     assert plan["edition"] == edition
     assert plan["compositor"] == "hyprland"
     assert plan["demo_mode"] is False
+    lock_doc = yaml.safe_load(LOCK_FILE.read_text(encoding="utf-8"))
+    snap_parts = str(lock_doc["arch"]["snapshot"]).split("/")
+    expected_ver = f"{snap_parts[0]}.{snap_parts[1]}"
     assert plan["lock_sha256"] == hashlib.sha256(LOCK_FILE.read_bytes()).hexdigest()
     assert plan["virtual_gpu_profile"]
     assert plan["packages_count"] == len(plan["packages"])
     assert expected_pkgs <= set(plan["packages"])
-    assert plan["artifact"] == f"horneroos-2026.10-{edition}-qemu-x86_64.qcow2.zst"
+    assert plan["artifact"] == f"horneroos-{expected_ver}-{edition}-qemu-x86_64.qcow2.zst"
     assert plan["checksum_file"] == f"{plan['artifact']}.sha256"
     assert plan["manifest_file"] == f"{plan['artifact']}.manifest.json"
     assert plan["disk_layout"]["bootloader"] == "systemd-boot"
