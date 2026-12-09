@@ -1,0 +1,269 @@
+---
+# Automated Signal-era ISO & QCOW2 release pipeline (#125, #126).
+# Requires a self-hosted Arch KVM runner for real ISO/QCOW2 builds and
+# HORNERO_RELEASE_GPG_PRIVATE_KEY / R2_* secrets for signing and CDN upload.
+# Normal PR/push validation runs preflight-and-plan on ubuntu-latest.
+
+name: build-iso
+
+"on":
+  workflow_dispatch:
+    inputs:
+      build_target:
+        description: Build target to run
+        required: true
+        default: dry-run-plan
+        type: choice
+        options:
+          - dry-run-plan
+          - iso
+          - vm-image
+          - all
+      edition:
+        description: VM appliance edition
+        required: true
+        default: desktop
+        type: choice
+        options:
+          - desktop
+          - studio
+          - gaming
+      compositor:
+        description: VM appliance Wayland compositor
+        required: true
+        default: hyprland
+        type: choice
+        options:
+          - hyprland
+          - niri
+      iso_version:
+        description: Release version override (e.g. 0.3.0)
+        required: false
+        default: ""
+        type: string
+      offline:
+        description: Build offline repository on ISO
+        required: false
+        default: false
+        type: boolean
+      upload_r2:
+        description: Upload built artifacts to R2 (requires R2_* secrets)
+        required: false
+        default: false
+        type: boolean
+      publish_release:
+        description: Create/update GitHub Release with checksums and signatures
+        required: false
+        default: false
+        type: boolean
+      cdn_base_url:
+        description: Public CDN base URL
+        required: false
+        default: https://releases.horneroos.com
+        type: string
+  push:
+    tags:
+      - 'iso-v*'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+# yamllint disable rule:line-length
+jobs:
+  preflight-and-plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      HORNERO_CDN_BASE_URL: ${{ inputs.cdn_base_url || 'https://releases.horneroos.com' }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683  # v4.2.2
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5.6.0
+        with:
+          python-version: '3.12'
+      - name: Install Python dependencies
+        run: python -m pip install PyYAML jsonschema pytest
+      - name: Verify Signal lock and fetch pinned Hornero catalogue
+        run: |
+          python scripts/check-signal-lock.py
+          python - "$RUNNER_TEMP/product.txt" <<'PY'
+          import sys
+          import yaml
+          lock = yaml.safe_load(open("installer.lock.yaml", encoding="utf-8"))["product"]
+          repo = lock["repository"].removesuffix(".git")
+          open(sys.argv[1], "w", encoding="utf-8").write(f"{repo}/archive/{lock['revision']}.tar.gz\n")
+          PY
+          mkdir -p "$RUNNER_TEMP/hornero"
+          curl --fail --location --silent --show-error "$(cat "$RUNNER_TEMP/product.txt")" -o "$RUNNER_TEMP/hornero.tar.gz"
+          tar -xzf "$RUNNER_TEMP/hornero.tar.gz" --strip-components=1 -C "$RUNNER_TEMP/hornero"
+      - name: Dry-run VM image, Try HorneroOS, and R2 upload plans
+        run: |
+          mkdir -p "$RUNNER_TEMP/release-plan"
+          VERSION="${{ inputs.iso_version }}"
+          if [[ -z "$VERSION" ]]; then
+            VERSION="${GITHUB_REF_NAME#iso-v}"
+          fi
+          if [[ -z "$VERSION" || "$VERSION" == "main" ]]; then
+            VERSION="0.3.0"
+          fi
+          scripts/build-vm-image.sh \
+            --edition "${{ inputs.edition || 'desktop' }}" \
+            --compositor "${{ inputs.compositor || 'hyprland' }}" \
+            --demo \
+            --version "$VERSION" \
+            --hornero-dir "$RUNNER_TEMP/hornero" \
+            --dry-run > "$RUNNER_TEMP/release-plan/vm-plan.json"
+          python scripts/release-artifacts.py appliance-metadata \
+            --version "$VERSION" \
+            --edition "${{ inputs.edition || 'desktop' }}" \
+            --compositor "${{ inputs.compositor || 'hyprland' }}" > "$RUNNER_TEMP/release-plan/try-horneroos.json"
+          scripts/try-horneroos.sh \
+            --version "$VERSION" \
+            --edition "${{ inputs.edition || 'desktop' }}" \
+            --dry-run > "$RUNNER_TEMP/release-plan/try-launch-plan.json"
+          scripts/r2-upload.sh \
+            --file "$RUNNER_TEMP/release-plan/vm-plan.json" \
+            --key "vm/$VERSION/vm-plan.json" \
+            --dry-run > "$RUNNER_TEMP/release-plan/r2-dry-run.json"
+          bash -n scripts/build-iso.sh scripts/build-vm-image.sh scripts/r2-upload.sh scripts/try-horneroos.sh
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4.6.2
+        with:
+          name: release-preflight-plan
+          path: ${{ runner.temp }}/release-plan/
+
+  build-and-publish-iso:
+    needs: preflight-and-plan
+    if: ${{ (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/iso-v')) || (github.event_name == 'workflow_dispatch' && (inputs.build_target == 'iso' || inputs.build_target == 'all')) }}
+    runs-on: [self-hosted, linux, x64, arch-kvm]
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    env:
+      HORNERO_CDN_BASE_URL: ${{ inputs.cdn_base_url || 'https://releases.horneroos.com' }}
+      HORNERO_RELEASE_GPG_PRIVATE_KEY: ${{ secrets.HORNERO_RELEASE_GPG_PRIVATE_KEY }}
+      R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+      R2_BUCKET: ${{ secrets.R2_BUCKET }}
+      R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683  # v4.2.2
+        with:
+          fetch-depth: 0
+      - name: Build deterministic Signal ISO
+        run: |
+          work_dir="$RUNNER_TEMP/iso-work"
+          out_dir="$RUNNER_TEMP/iso-out"
+          args=(--work "$work_dir" --output "$out_dir")
+          if [[ -n "${{ inputs.iso_version }}" ]]; then
+            args+=(--iso-version "${{ inputs.iso_version }}")
+          elif [[ "${GITHUB_REF_TYPE:-}" == "tag" ]]; then
+            args+=(--iso-version "${GITHUB_REF_NAME#iso-v}")
+          fi
+          if [[ "${{ inputs.offline }}" == "true" ]]; then
+            args+=(--offline)
+          fi
+          sudo -E VJOBS=2 bash scripts/build-iso.sh "${args[@]}"
+          iso_path=$(find "$out_dir" -maxdepth 1 -type f -name '*.iso' -print -quit)
+          echo "ISO_PATH=$iso_path" >> "$GITHUB_ENV"
+          echo "ISO_NAME=$(basename -- "$iso_path")" >> "$GITHUB_ENV"
+      - name: Sign ISO when GPG secret is configured
+        if: env.HORNERO_RELEASE_GPG_PRIVATE_KEY != ''
+        run: |
+          gnupg_home=$(mktemp -d)
+          chmod 700 "$gnupg_home"
+          trap 'rm -rf "$gnupg_home"' EXIT
+          printf '%s' "$HORNERO_RELEASE_GPG_PRIVATE_KEY" | GNUPGHOME="$gnupg_home" gpg --batch --import
+          GNUPGHOME="$gnupg_home" gpg --batch --yes --armor --detach-sign "$ISO_PATH"
+          python3 scripts/release-artifacts.py verify \
+            --artifact "$ISO_PATH" \
+            --sha256 "$ISO_PATH.sha256" \
+            --manifest "$ISO_PATH.manifest.json" \
+            --signature "$ISO_PATH.asc"
+      - name: Upload ISO artifacts to Cloudflare R2
+        if: ${{ inputs.upload_r2 == true && env.R2_BUCKET != '' }}
+        run: |
+          ver="${{ inputs.iso_version || 'latest' }}"
+          for suffix in "" ".sha256" ".manifest.json" ".asc"; do
+            target="${ISO_PATH}${suffix}"
+            if [[ -f "$target" ]]; then
+              scripts/r2-upload.sh --file "$target" --key "iso/$ver/${ISO_NAME}${suffix}"
+            fi
+          done
+      - name: Publish GitHub Release metadata
+        if: ${{ inputs.publish_release == true || startsWith(github.ref, 'refs/tags/iso-v') }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="${GITHUB_REF_NAME}"
+          if [[ "${GITHUB_REF_TYPE:-}" != "tag" ]]; then
+            tag="iso-v${{ inputs.iso_version || 'snapshot' }}"
+          fi
+          files=("$ISO_PATH.sha256" "$ISO_PATH.manifest.json")
+          [[ -f "$ISO_PATH.asc" ]] && files+=("$ISO_PATH.asc")
+          gh release create "$tag" "${files[@]}" \
+            --title "HorneroOS Installer $tag" \
+            --notes "CDN: ${HORNERO_CDN_BASE_URL}/iso/${{ inputs.iso_version || 'latest' }}/${ISO_NAME}"
+
+  build-and-publish-vm:
+    needs: preflight-and-plan
+    if: ${{ (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/iso-v')) || (github.event_name == 'workflow_dispatch' && (inputs.build_target == 'vm-image' || inputs.build_target == 'all')) }}
+    runs-on: [self-hosted, linux, x64, arch-kvm]
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    env:
+      HORNERO_CDN_BASE_URL: ${{ inputs.cdn_base_url || 'https://releases.horneroos.com' }}
+      HORNERO_RELEASE_GPG_PRIVATE_KEY: ${{ secrets.HORNERO_RELEASE_GPG_PRIVATE_KEY }}
+      R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+      R2_BUCKET: ${{ secrets.R2_BUCKET }}
+      R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683  # v4.2.2
+      - name: Build deterministic Try HorneroOS QCOW2 appliance
+        run: |
+          out_dir="$RUNNER_TEMP/vm-out"
+          args=(
+            --edition "${{ inputs.edition || 'desktop' }}"
+            --compositor "${{ inputs.compositor || 'hyprland' }}"
+            --demo
+            --output-dir "$out_dir"
+          )
+          if [[ -n "${{ inputs.iso_version }}" ]]; then
+            args+=(--version "${{ inputs.iso_version }}")
+          elif [[ "${GITHUB_REF_TYPE:-}" == "tag" ]]; then
+            args+=(--version "${GITHUB_REF_NAME#iso-v}")
+          fi
+          sudo -E VJOBS=2 bash scripts/build-vm-image.sh "${args[@]}"
+          vm_path=$(find "$out_dir" -maxdepth 1 -type f -name '*.qcow2.zst' -print -quit)
+          echo "VM_PATH=$vm_path" >> "$GITHUB_ENV"
+          echo "VM_NAME=$(basename -- "$vm_path")" >> "$GITHUB_ENV"
+      - name: Sign QCOW2 appliance when GPG secret is configured
+        if: env.HORNERO_RELEASE_GPG_PRIVATE_KEY != ''
+        run: |
+          gnupg_home=$(mktemp -d)
+          chmod 700 "$gnupg_home"
+          trap 'rm -rf "$gnupg_home"' EXIT
+          printf '%s' "$HORNERO_RELEASE_GPG_PRIVATE_KEY" | GNUPGHOME="$gnupg_home" gpg --batch --import
+          GNUPGHOME="$gnupg_home" gpg --batch --yes --armor --detach-sign "$VM_PATH"
+          python3 scripts/release-artifacts.py verify \
+            --artifact "$VM_PATH" \
+            --sha256 "$VM_PATH.sha256" \
+            --manifest "$VM_PATH.manifest.json" \
+            --signature "$VM_PATH.asc"
+      - name: Upload QCOW2 appliance to Cloudflare R2
+        if: ${{ inputs.upload_r2 == true && env.R2_BUCKET != '' }}
+        run: |
+          ver="${{ inputs.iso_version || 'latest' }}"
+          for suffix in "" ".sha256" ".manifest.json" ".asc"; do
+            target="${VM_PATH}${suffix}"
+            if [[ -f "$target" ]]; then
+              scripts/r2-upload.sh --file "$target" --key "vm/$ver/${VM_NAME}${suffix}"
+            fi
+          done
+# yamllint enable rule:line-length
