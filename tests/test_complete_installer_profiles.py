@@ -88,6 +88,29 @@ def test_planned_install_skips_ucode_when_offline(tmp_path):
     assert (tmp_path / "etc/systemd/zram-generator.conf").is_file()
 
 
+def test_planned_install_ucode_failure_raises_runtime_error(tmp_path):
+    allowlist = plan_mod.load_allowlist()
+    plan_path = tmp_path / "usr/lib/hornero/installation-plan.json"
+    plan_path.parent.mkdir(parents=True)
+    plan_path.write_text(
+        json.dumps({"selection": {"kernels": ["linux"], "bootloader": "grub", "services": {}}}),
+        encoding="utf-8",
+    )
+    cpuinfo = tmp_path / "cpuinfo"
+    cpuinfo.write_text("vendor_id\t: AuthenticAMD\n", encoding="utf-8")
+
+    import pytest
+
+    with pytest.raises(RuntimeError, match="CPU microcode transaction failed: amd-ucode"):
+        choices_mod.apply_system_choices(
+            tmp_path,
+            allowlist,
+            runner=lambda argv: 1 if "amd-ucode" in argv else 0,
+            offline=False,
+            cpuinfo_path=cpuinfo,
+        )
+
+
 def test_probe_hardware_detects_gpu_vm_and_cpu():
     lspci = "\n".join([
         "00:02.0 VGA compatible controller [0300]: Red Hat, Inc. Virtio GPU [1af4:1050] (rev 01)",

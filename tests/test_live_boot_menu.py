@@ -50,6 +50,25 @@ def test_boot_entry_and_archiso_placeholders_are_unchanged() -> None:
     ) in text
 
 
-def test_bootmodes_keep_systemd_boot_for_uefi() -> None:
+def test_bootmodes_use_uefi_grub_with_signal_theme() -> None:
     profile = (ROOT / "image/archiso/profiledef.sh").read_text(encoding="utf-8")
-    assert "bootmodes=('bios.syslinux' 'uefi.systemd-boot')" in profile
+    assert "bootmodes=('bios.syslinux' 'uefi.grub')" in profile
+
+    grub_dir = ROOT / "image/archiso/grub"
+    grub_cfg = (grub_dir / "grub.cfg").read_text(encoding="utf-8")
+    loopback_cfg = (grub_dir / "loopback.cfg").read_text(encoding="utf-8")
+    theme_dir = grub_dir / "themes/hornero-signal"
+
+    assert "/boot/grub/themes/hornero-signal/theme.txt" in grub_cfg
+    assert "/boot/grub/themes/hornero-signal/theme.txt" in loopback_cfg
+    assert "linux /%INSTALL_DIR%/boot/%ARCH%/vmlinuz-linux archisobasedir=%INSTALL_DIR% archisosearchuuid=%ARCHISO_UUID% copytoram=n %KERNEL_PARAMS%" in grub_cfg
+    assert "initrd /%INSTALL_DIR%/boot/%ARCH%/initramfs-linux.img" in grub_cfg
+    assert "nomodeset WLR_RENDERER=pixman" in grub_cfg
+    assert "Safe Graphics" in grub_cfg
+    assert "img_loop=\"${iso_path}\"" in loopback_cfg
+
+    assert (theme_dir / "theme.txt").is_file()
+    assert list(theme_dir.glob("*.pf2")), "Signal GRUB theme must ship IBM Plex .pf2 fonts"
+    for asset in ("background.png", "mark.png", "eyebrow.png", "select_c.png"):
+        assert (theme_dir / asset).is_file()
+        assert (theme_dir / asset).read_bytes()[:8] == b"\x89PNG\r\n\x1a\n"

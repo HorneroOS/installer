@@ -282,7 +282,8 @@ def install_cpu_ucode(
     if ucode is None:
         return None
     argv = ["arch-chroot", str(root), "pacman", "-S", "--noconfirm", "--needed", ucode]
-    runner(argv)
+    if runner(argv) != 0:
+        raise RuntimeError(f"CPU microcode transaction failed: {ucode}")
     return ucode
 
 

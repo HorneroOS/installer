@@ -646,12 +646,13 @@ def main() -> int:
     assert not {"xfce4", "xfce4-goodies"} & live_packages, (
         "live image packages must name XFCE components explicitly to avoid prompts"
     )
-    assert "uefi.systemd-boot" in profile_definition and "bios.syslinux" in profile_definition
-    assert profile_definition.index("bios.syslinux") < profile_definition.index("uefi.systemd-boot"), (
+    assert "uefi.grub" in profile_definition and "bios.syslinux" in profile_definition
+    assert profile_definition.index("bios.syslinux") < profile_definition.index("uefi.grub"), (
         "Archiso requires the BIOS El Torito entry before the UEFI entry"
     )
-    assert (archiso / "efiboot/loader/loader.conf").is_file()
-    assert (archiso / "efiboot/loader/entries/01-horneroos.conf").is_file()
+    assert (archiso / "grub/grub.cfg").is_file()
+    assert (archiso / "grub/loopback.cfg").is_file()
+    assert (archiso / "grub/themes/hornero-signal/theme.txt").is_file()
     assert (archiso / "syslinux/syslinux.cfg").is_file()
     initcpio_config = (
         archiso / "airootfs/etc/mkinitcpio.conf.d/archiso.conf"

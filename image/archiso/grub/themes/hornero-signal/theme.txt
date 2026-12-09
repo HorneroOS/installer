@@ -1,0 +1,71 @@
+# Hornero Signal - GRUB theme (HorneroOS/config desktop/boot/grub).
+# Colours are the hornero-signal-night roles (RFC 0001): ground #0C1016,
+# ink #E6EBF1, inkMuted #A9B7C6, raised #24303D, signal #F2AC52.
+# Layout is proportional; fonts are IBM Plex pf2 files in this directory.
+# No animation, no blur: GRUB draws static frames. The pf2 fonts are loaded by
+# grub-mkconfig (00_header emits loadfont for every *.pf2 beside the theme).
+
+desktop-color: "#0C1016"
+desktop-image: "background.png"
+desktop-image-scale-method: "crop"
+title-text: ""
+terminal-font: "IBM Plex Mono Regular 14"
+terminal-left: "8%"
+terminal-top: "10%"
+terminal-width: "84%"
+terminal-height: "80%"
+terminal-border: "0"
+
++ image {
+    left = 8%
+    top = 9%
+    file = "mark.png"
+}
+
++ image {
+    left = 8%+72
+    top = 9%+18
+    file = "eyebrow.png"
+}
+
++ boot_menu {
+    left = 8%
+    top = 24%
+    width = 46%
+    height = 54%
+    item_font = "IBM Plex Sans Regular 18"
+    item_color = "#A9B7C6"
+    selected_item_font = "IBM Plex Sans Regular 18"
+    selected_item_color = "#E6EBF1"
+    item_height = 44
+    item_padding = 16
+    item_spacing = 6
+    icon_width = 0
+    icon_height = 0
+    item_icon_space = 14
+    selected_item_pixmap_style = "select_*.png"
+    scrollbar = false
+}
+
++ label {
+    id = "__timeout__"
+    left = 8%
+    top = 84%
+    width = 60%
+    height = 20
+    text = "AUTO BOOT IN %d S"
+    font = "IBM Plex Mono Medium Regular 14"
+    color = "#A9B7C6"
+    align = "left"
+}
+
++ label {
+    left = 8%
+    top = 90%
+    width = 84%
+    height = 20
+    text = "UP/DOWN SELECT  ·  ENTER BOOT  ·  E EDIT  ·  C COMMAND LINE"
+    font = "IBM Plex Mono Medium Regular 14"
+    color = "#A9B7C6"
+    align = "left"
+}
