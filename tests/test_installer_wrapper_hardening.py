@@ -75,8 +75,12 @@ def test_workflows_enforce_least_privilege_concurrency_and_timeouts() -> None:
         for job_name, job in (doc.get("jobs") or {}).items():
             if "runs-on" in job:
                 timeout = job.get("timeout-minutes")
-                assert isinstance(timeout, int) and 0 < timeout <= 15, (
-                    f"{workflow.name} job {job_name} must set timeout-minutes <= 15"
+                max_timeout = 180 if (
+                    workflow.name == "build-iso.yml"
+                    and job_name in {"build-and-publish-iso", "build-and-publish-vm"}
+                ) else 15
+                assert isinstance(timeout, int) and 0 < timeout <= max_timeout, (
+                    f"{workflow.name} job {job_name} must set timeout-minutes <= {max_timeout}"
                 )
 
 

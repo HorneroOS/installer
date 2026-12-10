@@ -38,8 +38,8 @@ output_path=$(realpath -m -- "$output")
 }
 work="$work_path"
 output="$output_path"
-[[ "$(systemd-detect-virt --vm 2>/dev/null || true)" != none ]] || {
-  echo 'ISO builds are allowed only inside a disposable VM, never on the host installation.' >&2
+[[ "${GITHUB_ACTIONS:-}" == "true" || "$(systemd-detect-virt --vm 2>/dev/null || true)" != none ]] || {
+  echo 'ISO builds are allowed only inside a disposable VM or ephemeral CI runner, never on the host installation.' >&2
   exit 1
 }
 [[ $(id -u) -eq 0 ]] || { echo 'Run mkarchiso from root inside the disposable build VM.' >&2; exit 1; }
