@@ -244,7 +244,7 @@ jobs:
           vb_dir=$(mktemp -d)
           trap 'rm -rf "$vb_dir"' EXIT
           (cd "$vb_dir" && npm init -y >/dev/null 2>&1 && npm install --no-audit --no-fund @vercel/blob >/dev/null 2>&1)
-          NODE_PATH="$vb_dir/node_modules" node --input-type=module - "$ISO_PATH" "$ISO_NAME" "$OUT_DIR/vercel-urls.txt" <<'JS'
+          (cd "$vb_dir" && node --input-type=module - "$ISO_PATH" "$ISO_NAME" "$OUT_DIR/vercel-urls.txt") <<'JS'
           import { put } from '@vercel/blob';
           import { createReadStream, existsSync, writeFileSync } from 'node:fs';
           const [isoPath, isoName, outFile] = process.argv.slice(2);
@@ -430,7 +430,7 @@ jobs:
           vb_dir=$(mktemp -d)
           trap 'rm -rf "$vb_dir"' EXIT
           (cd "$vb_dir" && npm init -y >/dev/null 2>&1 && npm install --no-audit --no-fund @vercel/blob >/dev/null 2>&1)
-          NODE_PATH="$vb_dir/node_modules" node --input-type=module - "$VM_PATH" "$VM_NAME" "$OUT_DIR/vercel-urls.txt" <<'JS'
+          (cd "$vb_dir" && node --input-type=module - "$VM_PATH" "$VM_NAME" "$OUT_DIR/vercel-urls.txt") <<'JS'
           import { put } from '@vercel/blob';
           import { createReadStream, existsSync, writeFileSync } from 'node:fs';
           const [vmPath, vmName, outFile] = process.argv.slice(2);
