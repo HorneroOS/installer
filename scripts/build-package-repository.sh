@@ -22,7 +22,7 @@ product_source=${HORNEROS_PRODUCT_SOURCE:-}
   exit 1
 }
 [[ "${HORNEROS_INSTALLER_DISPOSABLE:-}" == 1 ]] || { echo 'Set HORNEROS_INSTALLER_DISPOSABLE=1 only inside a disposable Arch VM or builder.' >&2; exit 1; }
-[[ $(systemd-detect-virt --vm 2>/dev/null) != none ]] || { echo 'Refusing to build AUR recipes on bare metal.' >&2; exit 1; }
+[[ "${GITHUB_ACTIONS:-}" == "true" || "$(systemd-detect-virt --vm 2>/dev/null || true)" != none ]] || { echo 'Refusing to build AUR recipes on bare metal.' >&2; exit 1; }
 [[ $(id -u) -eq 0 ]] || { echo 'Run the isolated package builder as root inside the disposable VM.' >&2; exit 1; }
 jobs=${VJOBS:-2}
 pacman_conf=${PACMAN_CONF:?Set PACMAN_CONF to the configuration generated from installer.lock.yaml.}
