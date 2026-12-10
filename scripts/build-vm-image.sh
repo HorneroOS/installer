@@ -410,7 +410,8 @@ HoldPkg = pacman glibc
 Architecture = auto
 Color
 CheckSpace
-ParallelDownloads = 5
+ParallelDownloads = 2
+DisableDownloadTimeout
 SigLevel = Required DatabaseOptional
 LocalFileSigLevel = Optional
 
@@ -442,7 +443,8 @@ HoldPkg = pacman glibc
 Architecture = auto
 Color
 CheckSpace
-ParallelDownloads = 5
+ParallelDownloads = 2
+DisableDownloadTimeout
 SigLevel = Required DatabaseOptional
 LocalFileSigLevel = Optional
 
