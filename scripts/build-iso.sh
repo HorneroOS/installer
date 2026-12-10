@@ -206,7 +206,7 @@ HoldPkg = pacman glibc
 Architecture = auto
 Color
 CheckSpace
-ParallelDownloads = 2
+ParallelDownloads = 1
 DisableDownloadTimeout
 SigLevel = Required DatabaseOptional
 LocalFileSigLevel = Optional
@@ -255,7 +255,7 @@ HoldPkg = pacman glibc
 Architecture = auto
 Color
 CheckSpace
-ParallelDownloads = 2
+ParallelDownloads = 1
 DisableDownloadTimeout
 SigLevel = Required DatabaseOptional
 LocalFileSigLevel = Optional
@@ -282,7 +282,24 @@ PY
 # Emergency cleanup runs in the installed target even if package selection
 # fails before Calamares can install the full Desktop package set.
 base_packages+=(python)
-pacstrap -C "$work/target-pacman.conf" -c -M "$target" "${base_packages[@]}"
+_retry_net() {
+  local attempt=1 max_attempts=5 delay=15
+  while true; do
+    if "$@"; then
+      return 0
+    fi
+    if (( attempt >= max_attempts )); then
+      echo "Command failed after $max_attempts attempts: $*" >&2
+      return 1
+    fi
+    echo "Retrying after transient ALA download error (attempt $((attempt + 1))/$max_attempts in ${delay}s)..." >&2
+    sleep "$delay"
+    attempt=$((attempt + 1))
+    delay=$((delay + 15))
+  done
+}
+
+_retry_net pacstrap -C "$work/target-pacman.conf" -c -M "$target" "${base_packages[@]}"
 install -Dm644 "$profile/airootfs/etc/pacman.conf" "$target/etc/pacman.conf"
 install -Dm644 "$profile/airootfs/etc/pacman.d/hornero-installer-mirrorlist.conf" "$target/etc/pacman.d/hornero-installer-mirrorlist.conf"
 install -Dm644 "$ROOT/image/calamares/hornero-installer-repo.conf" \
@@ -302,7 +319,7 @@ sed "s|Include = /etc/pacman.d/hornero-installer.conf|Include = $repo_config|" \
   "$profile/pacman.conf" > "$work/archiso-pacman.conf"
 sed -i "s|pacman_conf=\"pacman.conf\"|pacman_conf=\"$work/archiso-pacman.conf\"|" "$profile/profiledef.sh"
 
-mkarchiso -v -w "$work/archiso-work" -o "$output" "$profile"
+_retry_net mkarchiso -v -w "$work/archiso-work" -o "$output" "$profile"
 iso=$(find "$output" -maxdepth 1 -type f -name '*.iso' -print -quit)
 [[ -n "$iso" ]] || { echo 'mkarchiso completed without producing an ISO.' >&2; exit 1; }
 # Keep the installer payload on ISO9660 rather than inside the live airootfs.

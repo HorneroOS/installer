@@ -410,7 +410,7 @@ HoldPkg = pacman glibc
 Architecture = auto
 Color
 CheckSpace
-ParallelDownloads = 2
+ParallelDownloads = 1
 DisableDownloadTimeout
 SigLevel = Required DatabaseOptional
 LocalFileSigLevel = Optional
@@ -443,7 +443,7 @@ HoldPkg = pacman glibc
 Architecture = auto
 Color
 CheckSpace
-ParallelDownloads = 2
+ParallelDownloads = 1
 DisableDownloadTimeout
 SigLevel = Required DatabaseOptional
 LocalFileSigLevel = Optional
@@ -482,7 +482,24 @@ mount "$root_part" "$mnt"
 mkdir -p "$mnt/boot"
 mount "$esp_part" "$mnt/boot"
 
-pacstrap -C "$target_pacman_conf" -c -M "$mnt" "${packages[@]}"
+_retry_net() {
+  local attempt=1 max_attempts=5 delay=15
+  while true; do
+    if "$@"; then
+      return 0
+    fi
+    if (( attempt >= max_attempts )); then
+      echo "Command failed after $max_attempts attempts: $*" >&2
+      return 1
+    fi
+    echo "Retrying after transient ALA download error (attempt $((attempt + 1))/$max_attempts in ${delay}s)..." >&2
+    sleep "$delay"
+    attempt=$((attempt + 1))
+    delay=$((delay + 15))
+  done
+}
+
+_retry_net pacstrap -C "$target_pacman_conf" -c -M "$mnt" "${packages[@]}"
 genfstab -U "$mnt" >> "$mnt/etc/fstab"
 
 # Enable ParallelDownloads = 5 and Color in target /etc/pacman.conf.

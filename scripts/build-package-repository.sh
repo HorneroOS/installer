@@ -55,7 +55,24 @@ dependency_pacman_conf="$pacman_conf"
 if pacman -Q openssl-3 >/dev/null 2>&1; then
   pacman -Rdd --noconfirm openssl-3
 fi
-pacman --config "$pacman_conf" -Syyuu --noconfirm
+pacman_retry() {
+  local attempt=1 max_attempts=5 delay=15
+  while true; do
+    if "$@"; then
+      return 0
+    fi
+    if (( attempt >= max_attempts )); then
+      echo "Command failed after $max_attempts attempts: $*" >&2
+      return 1
+    fi
+    echo "Retrying after transient ALA/pacman error (attempt $((attempt + 1))/$max_attempts in ${delay}s)..." >&2
+    sleep "$delay"
+    attempt=$((attempt + 1))
+    delay=$((delay + 15))
+  done
+}
+
+pacman_retry pacman --config "$pacman_conf" -Syyuu --noconfirm
 aur_repository=$(python3 - "$ROOT/installer.lock.yaml" <<'PY'
 import sys
 import yaml
@@ -79,10 +96,11 @@ while IFS=$'\t' read -r pkgname revision expected_version; do
   }
   mapfile -t build_dependencies < <(printf '%s\n' "$srcinfo" | awk '$1 == "depends" || $1 == "makedepends" || $1 == "checkdepends" || $1 == "depends_x86_64" || $1 == "makedepends_x86_64" || $1 == "checkdepends_x86_64" { dependency = $3; sub(/[<>=].*/, "", dependency); print dependency }' | sort -u)
   if ((${#build_dependencies[@]})); then
-    # Refresh the generated package index before resolving a later pinned
-    # recipe against dependencies produced by earlier recipes in the lock.
-    if [[ -f "$repo_db" ]]; then pacman --config "$pacman_conf" -Sy --noconfirm; fi
-    pacman --config "$pacman_conf" -S --needed --noconfirm "${build_dependencies[@]}"
+    # Sync only the local hornero-installer DB without re-polling archive.archlinux.org.
+    if [[ -f "$repo_db" ]]; then
+      install -Dm644 "$repo_db" /var/lib/pacman/sync/hornero-installer.db
+    fi
+    pacman_retry pacman --config "$pacman_conf" -S --needed --noconfirm "${build_dependencies[@]}"
   fi
   runuser -u builder -- env VJOBS="$jobs" MAKEFLAGS="-j$jobs" makepkg --nodeps --noconfirm --force --cleanbuild --dir "$source_dir"
   mapfile -t artifacts < <(find "$source_dir" -maxdepth 1 -type f -name '*.pkg.tar.*' -print | sort)
@@ -190,7 +208,12 @@ fi
 calamares_dir="$calamares_tree/packaging/calamares"
 chown -R builder:builder "$calamares_tree"
 mapfile -t calamares_deps < <(runuser -u builder -- makepkg --printsrcinfo --dir "$calamares_dir" | awk '$1 == "depends" || $1 == "makedepends" || $1 == "checkdepends" { dependency = $3; sub(/[<>=].*/, "", dependency); print dependency }' | sort -u)
-if ((${#calamares_deps[@]})); then pacman --config "$pacman_conf" -S --needed --noconfirm "${calamares_deps[@]}"; fi
+if ((${#calamares_deps[@]})); then
+  if [[ -f "$repo_db" ]]; then
+    install -Dm644 "$repo_db" /var/lib/pacman/sync/hornero-installer.db
+  fi
+  pacman_retry pacman --config "$pacman_conf" -S --needed --noconfirm "${calamares_deps[@]}"
+fi
 runuser -u builder -- env VJOBS="$jobs" MAKEFLAGS="-j$jobs" makepkg --nodeps --noconfirm --force --cleanbuild --dir "$calamares_dir"
 mapfile -t calamares_artifacts < <(find "$calamares_dir" -maxdepth 1 -type f -name '*.pkg.tar.*' -print | sort)
 ((${#calamares_artifacts[@]})) || { echo 'makepkg produced no Calamares packages.' >&2; exit 1; }
