@@ -362,6 +362,7 @@ done
 
 mkdir -p "$output_dir"
 work_dir=$(mktemp -d -t hornero-vm-build-XXXXXX)
+chmod 755 "$work_dir"
 mnt="$work_dir/mnt"
 loop_dev=""
 

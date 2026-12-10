@@ -209,16 +209,16 @@ jobs:
                 pacman -Sy --noconfirm archlinux-keyring
                 pacman -S --noconfirm --needed archiso arch-install-scripts squashfs-tools pacman-contrib git python python-yaml python-jsonschema xorriso gnupg sudo
                 git config --global --add safe.directory /repo
-                bash /repo/scripts/build-iso.sh --work /work --output /out "$@"
+                bash /repo/scripts/build-iso.sh --work /work/run --output /out/run "$@"
                 chmod -R a+rX /out
               ' -- "${extra_args[@]}"
             sudo chown -R "$(id -u):$(id -g)" "$out_dir"
           fi
-          iso_path=$(find "$out_dir" -maxdepth 1 -type f -name '*.iso' -print -quit)
+          iso_path=$(find "$out_dir" -type f -name '*.iso' -print -quit)
           [[ -n "$iso_path" ]] || { echo "No ISO produced in $out_dir" >&2; exit 1; }
           echo "ISO_PATH=$iso_path" >> "$GITHUB_ENV"
           echo "ISO_NAME=$(basename -- "$iso_path")" >> "$GITHUB_ENV"
-          echo "OUT_DIR=$out_dir" >> "$GITHUB_ENV"
+          echo "OUT_DIR=$(dirname -- "$iso_path")" >> "$GITHUB_ENV"
       - name: Sign ISO when GPG secret is configured
         if: env.HORNERO_RELEASE_GPG_PRIVATE_KEY != ''
         run: |
@@ -355,15 +355,19 @@ jobs:
             sudo -E VJOBS=2 bash scripts/build-vm-image.sh "${extra_args[@]}" --hornero-dir "$RUNNER_TEMP/hornero" --output-dir "$out_dir"
           else
             out_dir="/var/tmp/hornero-vm-out"
-            sudo rm -rf "$out_dir"
-            sudo mkdir -p "$out_dir"
+            vm_work="/var/tmp/hornero-vm-work"
+            sudo rm -rf "$out_dir" "$vm_work"
+            sudo mkdir -p "$out_dir" "$vm_work"
+            sudo chmod 755 "$vm_work"
             sudo modprobe loop || true
             docker run --rm --privileged \
               -e GITHUB_ACTIONS=true \
               -e VJOBS=2 \
+              -e TMPDIR=/vm-work \
               -v /dev:/dev \
               -v "$GITHUB_WORKSPACE:/repo" \
               -v "$RUNNER_TEMP/hornero:/hornero" \
+              -v "$vm_work:/vm-work" \
               -v "$out_dir:/out" \
               archlinux:base-devel \
               bash -euo pipefail -c '
@@ -375,11 +379,11 @@ jobs:
               ' -- "${extra_args[@]}"
             sudo chown -R "$(id -u):$(id -g)" "$out_dir"
           fi
-          vm_path=$(find "$out_dir" -maxdepth 1 -type f -name '*.qcow2.zst' -print -quit)
+          vm_path=$(find "$out_dir" -type f -name '*.qcow2.zst' -print -quit)
           [[ -n "$vm_path" ]] || { echo "No QCOW2 produced in $out_dir" >&2; exit 1; }
           echo "VM_PATH=$vm_path" >> "$GITHUB_ENV"
           echo "VM_NAME=$(basename -- "$vm_path")" >> "$GITHUB_ENV"
-          echo "OUT_DIR=$out_dir" >> "$GITHUB_ENV"
+          echo "OUT_DIR=$(dirname -- "$vm_path")" >> "$GITHUB_ENV"
       - name: Sign QCOW2 appliance when GPG secret is configured
         if: env.HORNERO_RELEASE_GPG_PRIVATE_KEY != ''
         run: |
