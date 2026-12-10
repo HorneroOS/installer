@@ -208,7 +208,7 @@ jobs:
               archlinux:base-devel \
               bash -euo pipefail -c '
                 pacman -Sy --noconfirm archlinux-keyring
-                pacman -S --noconfirm --needed archiso mkinitcpio arch-install-scripts squashfs-tools pacman-contrib git python python-yaml python-jsonschema xorriso gnupg sudo
+                pacman -S --noconfirm --needed archiso mkinitcpio grub arch-install-scripts squashfs-tools pacman-contrib git python python-yaml python-jsonschema xorriso gnupg sudo
                 git config --global --add safe.directory /repo
                 bash /repo/scripts/build-iso.sh --work /work/run --output /out/run "$@"
                 chmod -R a+rX /out
