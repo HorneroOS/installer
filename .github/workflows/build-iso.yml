@@ -171,7 +171,7 @@ jobs:
       - name: Maximize free disk space on GitHub-hosted runner
         if: ${{ inputs.runner_mode != 'self-hosted' }}
         run: |
-          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache /usr/local/share/boost /usr/local/.ghcup
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/share/boost /usr/local/.ghcup
           sudo docker system prune -af || true
           df -h / /mnt || true
       - name: Build deterministic Signal ISO
@@ -227,13 +227,15 @@ jobs:
           chmod 700 "$gnupg_home"
           trap 'rm -rf "$gnupg_home"' EXIT
           printf '%s' "$HORNERO_RELEASE_GPG_PRIVATE_KEY" | GNUPGHOME="$gnupg_home" gpg --batch --import
+          GNUPGHOME="$gnupg_home" gpg --batch --armor --export > "$gnupg_home/release.pub"
           GNUPGHOME="$gnupg_home" gpg --batch --yes --armor --detach-sign --output "$ISO_PATH.asc" "$ISO_PATH"
           cp "$ISO_PATH.asc" "$ISO_PATH.sig"
           python3 scripts/release-artifacts.py verify \
             --artifact "$ISO_PATH" \
             --sha256 "$ISO_PATH.sha256" \
             --manifest "$ISO_PATH.manifest.json" \
-            --signature "$ISO_PATH.asc"
+            --signature "$ISO_PATH.asc" \
+            --pubkey "$gnupg_home/release.pub"
       - name: Upload ISO artifacts to Vercel Blob
         if: ${{ inputs.upload_vercel_blob == true && env.BLOB_READ_WRITE_TOKEN != '' }}
         run: |
@@ -320,7 +322,7 @@ jobs:
       - name: Maximize free disk space on GitHub-hosted runner
         if: ${{ inputs.runner_mode != 'self-hosted' }}
         run: |
-          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache /usr/local/share/boost /usr/local/.ghcup
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/share/boost /usr/local/.ghcup
           sudo docker system prune -af || true
           df -h / /mnt || true
       - name: Fetch pinned HorneroOS/hornero catalogue
@@ -392,13 +394,15 @@ jobs:
           chmod 700 "$gnupg_home"
           trap 'rm -rf "$gnupg_home"' EXIT
           printf '%s' "$HORNERO_RELEASE_GPG_PRIVATE_KEY" | GNUPGHOME="$gnupg_home" gpg --batch --import
+          GNUPGHOME="$gnupg_home" gpg --batch --armor --export > "$gnupg_home/release.pub"
           GNUPGHOME="$gnupg_home" gpg --batch --yes --armor --detach-sign --output "$VM_PATH.asc" "$VM_PATH"
           cp "$VM_PATH.asc" "$VM_PATH.sig"
           python3 scripts/release-artifacts.py verify \
             --artifact "$VM_PATH" \
             --sha256 "$VM_PATH.sha256" \
             --manifest "$VM_PATH.manifest.json" \
-            --signature "$VM_PATH.asc"
+            --signature "$VM_PATH.asc" \
+            --pubkey "$gnupg_home/release.pub"
       - name: Upload QCOW2 appliance to Vercel Blob
         if: ${{ inputs.upload_vercel_blob == true && env.BLOB_READ_WRITE_TOKEN != '' }}
         run: |
