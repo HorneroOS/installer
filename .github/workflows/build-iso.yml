@@ -198,6 +198,7 @@ jobs:
             fi
             sudo rm -rf "$work_dir" "$out_dir"
             sudo mkdir -p "$work_dir" "$out_dir"
+            sudo chmod 1777 "$work_dir"
             docker run --rm --privileged \
               -e GITHUB_ACTIONS=true \
               -e VJOBS=2 \
@@ -207,7 +208,7 @@ jobs:
               archlinux:base-devel \
               bash -euo pipefail -c '
                 pacman -Sy --noconfirm archlinux-keyring
-                pacman -S --noconfirm --needed archiso arch-install-scripts squashfs-tools pacman-contrib git python python-yaml python-jsonschema xorriso gnupg sudo
+                pacman -S --noconfirm --needed archiso mkinitcpio arch-install-scripts squashfs-tools pacman-contrib git python python-yaml python-jsonschema xorriso gnupg sudo
                 git config --global --add safe.directory /repo
                 bash /repo/scripts/build-iso.sh --work /work/run --output /out/run "$@"
                 chmod -R a+rX /out
@@ -358,7 +359,7 @@ jobs:
             vm_work="/var/tmp/hornero-vm-work"
             sudo rm -rf "$out_dir" "$vm_work"
             sudo mkdir -p "$out_dir" "$vm_work"
-            sudo chmod 755 "$vm_work"
+            sudo chmod 1777 "$vm_work"
             sudo modprobe loop || true
             docker run --rm --privileged \
               -e GITHUB_ACTIONS=true \
