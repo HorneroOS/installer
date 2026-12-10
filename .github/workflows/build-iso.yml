@@ -223,6 +223,7 @@ jobs:
       - name: Sign ISO when GPG secret is configured
         if: env.HORNERO_RELEASE_GPG_PRIVATE_KEY != ''
         run: |
+          sed -i 's|  .*/|  |' "$ISO_PATH.sha256"
           gnupg_home=$(mktemp -d)
           chmod 700 "$gnupg_home"
           trap 'rm -rf "$gnupg_home"' EXIT
@@ -239,18 +240,37 @@ jobs:
       - name: Upload ISO artifacts to Vercel Blob
         if: ${{ inputs.upload_vercel_blob == true && env.BLOB_READ_WRITE_TOKEN != '' }}
         run: |
-          : > "$OUT_DIR/vercel-urls.txt"
-          for suffix in "" ".sha256" ".manifest.json" ".asc" ".sig"; do
-            target="${ISO_PATH}${suffix}"
-            if [[ -f "$target" ]]; then
-              url=$(npx --yes vercel@latest blob put "$target" \
-                --access public \
-                --pathname "iso/${ISO_NAME}${suffix}" \
-                --force \
-                --rw-token "$BLOB_READ_WRITE_TOKEN" | tail -n 1)
-              echo "iso/${ISO_NAME}${suffix} -> $url" | tee -a "$OUT_DIR/vercel-urls.txt"
-            fi
-          done
+          set -euo pipefail
+          vb_dir=$(mktemp -d)
+          trap 'rm -rf "$vb_dir"' EXIT
+          (cd "$vb_dir" && npm init -y >/dev/null 2>&1 && npm install --no-audit --no-fund @vercel/blob >/dev/null 2>&1)
+          NODE_PATH="$vb_dir/node_modules" node --input-type=module - "$ISO_PATH" "$ISO_NAME" "$OUT_DIR/vercel-urls.txt" <<'JS'
+          import { put } from '@vercel/blob';
+          import { createReadStream, existsSync, writeFileSync } from 'node:fs';
+          const [isoPath, isoName, outFile] = process.argv.slice(2);
+          const suffixes = ['', '.sha256', '.manifest.json', '.asc', '.sig'];
+          const lines = [];
+          for (const suffix of suffixes) {
+            const target = `${isoPath}${suffix}`;
+            if (!existsSync(target)) continue;
+            const pathname = `iso/${isoName}${suffix}`;
+            const res = await put(pathname, createReadStream(target), {
+              access: 'public',
+              addRandomSuffix: false,
+              allowOverwrite: true,
+              multipart: true,
+            });
+            const head = await fetch(res.url, { method: 'HEAD' });
+            if (!head.ok) {
+              throw new Error(`HEAD verification failed for ${res.url}: HTTP ${head.status}`);
+            }
+            const line = `${pathname} -> ${res.url} (${head.headers.get('content-length') ?? '?'} bytes)`;
+            console.log(line);
+            lines.push(line);
+          }
+          if (lines.length === 0) throw new Error('No ISO artifacts uploaded');
+          writeFileSync(outFile, lines.join('\n') + '\n');
+          JS
           {
             echo "### Vercel Blob ISO Upload"
             cat "$OUT_DIR/vercel-urls.txt"
@@ -406,18 +426,37 @@ jobs:
       - name: Upload QCOW2 appliance to Vercel Blob
         if: ${{ inputs.upload_vercel_blob == true && env.BLOB_READ_WRITE_TOKEN != '' }}
         run: |
-          : > "$OUT_DIR/vercel-urls.txt"
-          for suffix in "" ".sha256" ".manifest.json" ".asc" ".sig"; do
-            target="${VM_PATH}${suffix}"
-            if [[ -f "$target" ]]; then
-              url=$(npx --yes vercel@latest blob put "$target" \
-                --access public \
-                --pathname "vm/${VM_NAME}${suffix}" \
-                --force \
-                --rw-token "$BLOB_READ_WRITE_TOKEN" | tail -n 1)
-              echo "vm/${VM_NAME}${suffix} -> $url" | tee -a "$OUT_DIR/vercel-urls.txt"
-            fi
-          done
+          set -euo pipefail
+          vb_dir=$(mktemp -d)
+          trap 'rm -rf "$vb_dir"' EXIT
+          (cd "$vb_dir" && npm init -y >/dev/null 2>&1 && npm install --no-audit --no-fund @vercel/blob >/dev/null 2>&1)
+          NODE_PATH="$vb_dir/node_modules" node --input-type=module - "$VM_PATH" "$VM_NAME" "$OUT_DIR/vercel-urls.txt" <<'JS'
+          import { put } from '@vercel/blob';
+          import { createReadStream, existsSync, writeFileSync } from 'node:fs';
+          const [vmPath, vmName, outFile] = process.argv.slice(2);
+          const suffixes = ['', '.sha256', '.manifest.json', '.asc', '.sig'];
+          const lines = [];
+          for (const suffix of suffixes) {
+            const target = `${vmPath}${suffix}`;
+            if (!existsSync(target)) continue;
+            const pathname = `vm/${vmName}${suffix}`;
+            const res = await put(pathname, createReadStream(target), {
+              access: 'public',
+              addRandomSuffix: false,
+              allowOverwrite: true,
+              multipart: true,
+            });
+            const head = await fetch(res.url, { method: 'HEAD' });
+            if (!head.ok) {
+              throw new Error(`HEAD verification failed for ${res.url}: HTTP ${head.status}`);
+            }
+            const line = `${pathname} -> ${res.url} (${head.headers.get('content-length') ?? '?'} bytes)`;
+            console.log(line);
+            lines.push(line);
+          }
+          if (lines.length === 0) throw new Error('No QCOW2 artifacts uploaded');
+          writeFileSync(outFile, lines.join('\n') + '\n');
+          JS
           {
             echo "### Vercel Blob QCOW2 Upload"
             cat "$OUT_DIR/vercel-urls.txt"
