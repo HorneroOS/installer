@@ -255,7 +255,8 @@ def main() -> int:
     # hibernation (`suspend`) never offered (openswap not pinned).
     assert parsed["partition"]["luksGeneration"] == "luks2"
     assert parsed["partition"]["efi"]["recommendedSize"] == "1024MiB"
-    assert parsed["partition"]["userSwapChoices"] == ["none", "file", "small"]
+    assert parsed["partition"]["userSwapChoices"] == ["none", "file"]
+    assert "small" not in parsed["partition"]["userSwapChoices"]
     assert "suspend" not in parsed["partition"]["userSwapChoices"]
     # PR-B system choices: plan job before packages, choices job
     # after services-systemd and before initcpiocfg; absent selection
@@ -683,7 +684,7 @@ def main() -> int:
     ).read_text(encoding="utf-8")
     assert "sudo -E" not in launcher + desktop_entry
     assert "sudo /usr/local/bin/hornero-installer-run" in launcher
-    assert "/usr/bin/nm-online --quiet --timeout=45" in launcher
+    assert "/usr/bin/nm-online --quiet --timeout=8" in launcher
     assert "/usr/bin/timeout 10 /usr/bin/getent ahosts archive.archlinux.org" in launcher
     assert launcher.index("nm-online") < launcher.index("getent")
     assert launcher.index("getent") < launcher.rindex("exec /usr/bin/sudo"), (
