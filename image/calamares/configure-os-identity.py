@@ -24,11 +24,11 @@ from pathlib import Path
 
 OS_RELEASE = """\
 NAME="HorneroOS"
-PRETTY_NAME="HorneroOS 0.2.0"
+PRETTY_NAME="HorneroOS 0.3.0"
 ID=horneroos
 ID_LIKE=arch
-VERSION_ID="0.2.0"
-BUILD_ID=2026.11
+VERSION_ID="0.3.0"
+BUILD_ID=2026.12
 HOME_URL="https://horneroos.com/"
 DOCUMENTATION_URL="https://horneroos.com/docs/"
 SUPPORT_URL="https://github.com/HorneroOS/hornero/issues"

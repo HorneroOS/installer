@@ -17,7 +17,7 @@ offer_offline() {
   return 0
 }
 
-if ! /usr/bin/nm-online --quiet --timeout=45; then
+if ! /usr/bin/nm-online --quiet --timeout=8; then
   if offer_offline; then
     exec /usr/bin/sudo /usr/local/bin/hornero-installer-run
   fi

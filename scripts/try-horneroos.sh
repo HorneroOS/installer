@@ -207,12 +207,16 @@ fi
 
 boot_disk="$disk_image"
 if (( ephemeral )); then
+  abs_disk_image="$disk_image"
+  if [[ "$abs_disk_image" != /* ]]; then
+    abs_disk_image="$(cd -- "$(dirname -- "$disk_image")" 2>/dev/null && pwd)/$(basename -- "$disk_image")"
+  fi
   boot_disk="$runtime_dir/ephemeral.qcow2"
   if (( dry_run )); then
-    printf '[dry-run] qemu-img create -q -f qcow2 -F qcow2 -b %q %q\n' "$disk_image" "$boot_disk"
+    printf '[dry-run] qemu-img create -q -f qcow2 -F qcow2 -b %q %q\n' "$abs_disk_image" "$boot_disk"
   else
     command -v qemu-img >/dev/null 2>&1 || die "qemu-img is required for --ephemeral"
-    qemu-img create -q -f qcow2 -F qcow2 -b "$disk_image" "$boot_disk"
+    qemu-img create -q -f qcow2 -F qcow2 -b "$abs_disk_image" "$boot_disk"
   fi
 fi
 
@@ -234,8 +238,28 @@ else
   cmd+=(-cpu max)
 fi
 
-ovmf_code="${HORNERO_OVMF_CODE:-/usr/share/OVMF/x64/OVMF_CODE.4m.fd}"
-ovmf_vars="${HORNERO_OVMF_VARS:-/usr/share/OVMF/x64/OVMF_VARS.4m.fd}"
+ovmf_code="${HORNERO_OVMF_CODE:-}"
+ovmf_vars="${HORNERO_OVMF_VARS:-}"
+if [[ -z "$ovmf_code" || -z "$ovmf_vars" ]]; then
+  for pair in \
+    "/usr/share/OVMF/x64/OVMF_CODE.4m.fd:/usr/share/OVMF/x64/OVMF_VARS.4m.fd" \
+    "/usr/share/edk2/x64/OVMF_CODE.4m.fd:/usr/share/edk2/x64/OVMF_VARS.4m.fd" \
+    "/usr/share/OVMF/OVMF_CODE_4M.fd:/usr/share/OVMF/OVMF_VARS_4M.fd" \
+    "/usr/share/OVMF/OVMF_CODE.fd:/usr/share/OVMF/OVMF_VARS.fd" \
+    "/usr/share/edk2/ovmf/OVMF_CODE.fd:/usr/share/edk2/ovmf/OVMF_VARS.fd" \
+    "/usr/share/qemu/ovmf-x86_64-code.bin:/usr/share/qemu/ovmf-x86_64-vars.bin"
+  do
+    cand_code="${pair%%:*}"
+    cand_vars="${pair#*:}"
+    if [[ -f "$cand_code" && -f "$cand_vars" ]]; then
+      ovmf_code="$cand_code"
+      ovmf_vars="$cand_vars"
+      break
+    fi
+  done
+  : "${ovmf_code:=/usr/share/OVMF/x64/OVMF_CODE.4m.fd}"
+  : "${ovmf_vars:=/usr/share/OVMF/x64/OVMF_VARS.4m.fd}"
+fi
 if [[ -f "$ovmf_code" && -f "$ovmf_vars" ]]; then
   local_vars="$runtime_dir/OVMF_VARS.4m.fd"
   if (( ! dry_run )); then
@@ -245,6 +269,8 @@ if [[ -f "$ovmf_code" && -f "$ovmf_vars" ]]; then
     -drive "if=pflash,format=raw,readonly=on,file=$ovmf_code"
     -drive "if=pflash,format=raw,file=$local_vars"
   )
+else
+  printf 'warning: OVMF UEFI firmware not found (install edk2-ovmf / ovmf); UEFI-only HorneroOS images may not boot\n' >&2
 fi
 
 case "$resolved_gpu" in

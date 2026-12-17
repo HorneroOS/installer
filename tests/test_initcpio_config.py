@@ -25,13 +25,12 @@ def test_initcpiocfg_keeps_single_encrypt_hook_source():
 
 def test_swap_choices_never_generate_openswap():
     # `file` is safe (Btrfs swapfile on /@swap via fstab, no openswap
-    # hook). A swap *partition* (`small`, installer#113) is offered
-    # only without LUKS: apply-system-plan.py aborts partition+LUKS
-    # before packages, since only that combination generates the
-    # missing openswap hook. Hibernation (`suspend`) is never offered
-    # (openswap is not pinned). Default remains `none` (preview32).
+    # hook). Swap partition (`small`) and hibernation (`suspend`) are
+    # never offered because LUKS2 is pre-checked and stock mkinitcpio
+    # does not ship `openswap`. Default remains `none` (zram is enabled).
     conf = yaml.safe_load((MODULES / "partition.conf").read_text(encoding="utf-8"))
-    assert conf["userSwapChoices"] == ["none", "file", "small"]
+    assert conf["userSwapChoices"] == ["none", "file"]
+    assert "small" not in conf["userSwapChoices"]
     assert "suspend" not in conf["userSwapChoices"]
     assert "partition" not in conf["userSwapChoices"]
     assert conf["initialSwapChoice"] == "none"
