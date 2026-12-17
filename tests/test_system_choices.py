@@ -145,7 +145,8 @@ def test_appearance_seeded_from_plan_and_never_overwritten(tmp_path):
 
 def test_swap_choices_offer_partition_only_without_luks_gate():
     partition = yaml.safe_load((CALAMARES / "modules/partition.conf").read_text())
-    assert partition["userSwapChoices"] == ["none", "file", "small"]
+    assert partition["userSwapChoices"] == ["none", "file"]
+    assert "small" not in partition["userSwapChoices"]
     assert "suspend" not in partition["userSwapChoices"]
     assert partition["initialSwapChoice"] == "none"
 
