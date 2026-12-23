@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import importlib.util
 import os
+import re
 from pathlib import Path
 
 import pytest
@@ -43,6 +44,16 @@ def _walk(items):
     for item in items:
         yield item
         yield from _walk(item.get("subgroups", []))
+
+
+def test_every_group_has_complete_display_text():
+    placeholder = re.compile(r"[{}]|%(?:L?\d+|n|\([^)]+\)[a-zA-Z])")
+    for index, item in enumerate(_walk(_doc()["groups"]), start=1):
+        for field in ("name", "description"):
+            text = item.get(field)
+            message = f"netinstall group {index} ({item.get('name', 'unnamed')}): {field}"
+            assert isinstance(text, str) and text.strip(), f"{message} must be a non-empty string"
+            assert not placeholder.search(text), f"{message} contains an unexpanded placeholder"
 
 
 def test_no_base_kernel_or_bootloader_packages_offered():
