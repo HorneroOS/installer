@@ -16,7 +16,7 @@ def _packages():
 def test_live_packages_are_hornero_desktop():
     pkgs = _packages()
     assert {"hyprland", "quickshell", "hornero-shell", "hornero-config",
-            "horneroctl-bin", "kitty"} <= pkgs
+            "horneroctl-bin", "witty-bin"} <= pkgs
     assert not any(p.startswith("xfce") or p == "xfconf" for p in pkgs)
 
 
@@ -48,10 +48,10 @@ def test_live_session_seeds_terminal_helper():
     setup = ARCHISO / "airootfs/usr/local/bin/hornero-live-session-setup"
     text = setup.read_text(encoding="utf-8")
     assert "xfce4/helpers.rc" in text
-    assert "TerminalEmulator=kitty" in text
+    assert "TerminalEmulator=witty" in text
     # Seeding must not clobber an existing session choice.
     assert "grep -q '^TerminalEmulator='" in text
-    assert "kitty" in _packages()
+    assert "witty-bin" in _packages()
 
 
 def test_live_session_seeds_fontconfig_without_clobbering(tmp_path):

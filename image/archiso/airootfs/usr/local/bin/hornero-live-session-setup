@@ -48,12 +48,12 @@ fi
 # Hornero Config defaults materialized at install time. The live home
 # starts empty, so seed it here or SUPER+Return fails with exo's
 # "Could not find fallback TerminalEmulator application" dialog even
-# though kitty is installed (installer#56). Never override a choice the
+# though witty is installed (installer#56). Never override a choice the
 # session already made.
 helpers_rc="$config_home/xfce4/helpers.rc"
-if command -v kitty >/dev/null 2>&1 && ! grep -q '^TerminalEmulator=' "$helpers_rc" 2>/dev/null; then
+if command -v witty >/dev/null 2>&1 && ! grep -q '^TerminalEmulator=' "$helpers_rc" 2>/dev/null; then
   mkdir -p "$config_home/xfce4"
-  printf 'TerminalEmulator=kitty\n' >> "$helpers_rc"
+  printf 'TerminalEmulator=witty\n' >> "$helpers_rc"
 fi
 
 # Seed user fontconfig from the packaged hornero-config XDG file when

@@ -571,7 +571,7 @@ def main() -> int:
         "noto-fonts-cjk",
         "papirus-icon-theme",
         "qt6ct",
-        "kitty",
+        "witty-bin",
         "xdg-desktop-portal",
         "xdg-desktop-portal-hyprland",
         "xdg-desktop-portal-gtk",
@@ -805,7 +805,7 @@ def main() -> int:
         fake_root = Path(directory)
         defaults = fake_root / "etc/xdg/xfce4/helpers.rc"
         defaults.parent.mkdir(parents=True)
-        defaults.write_text("TerminalEmulator=kitty\n", encoding="utf-8")
+        defaults.write_text("TerminalEmulator=witty\n", encoding="utf-8")
         (fake_root / "etc/passwd").write_text(
             "root:x:0:0:root:/root:/bin/bash\n"
             "qauser:x:1000:1000:QA User:/home/qauser:/bin/bash\n",
@@ -819,7 +819,7 @@ def main() -> int:
         user_defaults_spec.loader.exec_module(user_defaults_module)
         user_defaults_module.configure_user_defaults(fake_root)
         user_config = fake_root / "home/qauser/.config/xfce4/helpers.rc"
-        assert user_config.read_text(encoding="utf-8") == "TerminalEmulator=kitty\n"
+        assert user_config.read_text(encoding="utf-8") == "TerminalEmulator=witty\n"
         assert user_config.stat().st_mode & 0o777 == 0o644
         user_config.write_text("TerminalEmulator=custom\n", encoding="utf-8")
         user_defaults_module.configure_user_defaults(fake_root)
@@ -831,7 +831,7 @@ def main() -> int:
         outside = fixture / "outside"
         (fake_root / "etc/xdg/xfce4").mkdir(parents=True)
         (fake_root / "etc/xdg/xfce4/helpers.rc").write_text(
-            "TerminalEmulator=kitty\n", encoding="utf-8"
+            "TerminalEmulator=witty\n", encoding="utf-8"
         )
         (fake_root / "etc").joinpath("passwd").write_text(
             "qauser:x:1000:1000:QA User:/home/qauser:/bin/bash\n", encoding="utf-8"

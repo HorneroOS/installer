@@ -50,7 +50,7 @@ def _base_target(tmp_path: Path) -> Path:
     (root / "etc/passwd").write_text("ana:x:1000:1000::/home/ana:/usr/bin/zsh\n", encoding="utf-8")
     (root / "home/ana").mkdir(parents=True)
     (root / "etc/xdg/xfce4").mkdir(parents=True)
-    (root / "etc/xdg/xfce4/helpers.rc").write_text("TerminalEmulator=kitty\n", encoding="utf-8")
+    (root / "etc/xdg/xfce4/helpers.rc").write_text("TerminalEmulator=witty\n", encoding="utf-8")
     return root
 
 

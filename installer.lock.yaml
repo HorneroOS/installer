@@ -5,8 +5,8 @@ apiVersion: hornero.os/installer-lock/v1
 # local M2 catalogue rendering uses `--product-source <hornero> --allow-unpinned-source`.
 product:
   repository: https://github.com/HorneroOS/hornero.git
-  revision: 0a7f55cb1335b38bc9a012b1add7718edcc1b49c
-  catalogueSha256: fb8fa2b5accaaaed62eb98f25e309b54ca033a0deb9fa804ce99597f71ec2605
+  revision: c45f85c3831983833cfd71b8d4cd471eea11a3d7
+  catalogueSha256: 9bc09ea2ac387bfdf03917e596697afbfba27577887ed73ff63d90a2ce0bbe34
   resolverSha256: 619b9fa88540c2677a99bbb0829adc8f61714d62aef39c27d5afd865b027872b
   compatibleCatalogueSchema:
     kernelProviders: [arch-official, cachyos]
@@ -52,3 +52,8 @@ aur:
     hornero-greeter-greetd:
       version: 0.5.0-1
       revision: b6dad968d69aadbf4644d8fc26ae3c02a8682d13
+    witty-bin:
+      version: 0.0.9-1
+      revision: 07c54c44319b17dbdead86446ac570c5daf37a2b
+      repository: https://github.com/witty-terminal/aur-package.git
+      subdir: witty-bin
