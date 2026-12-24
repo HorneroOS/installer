@@ -22,7 +22,7 @@ def _module():
 def _target(tmp_path: Path, profile: dict | None) -> Path:
     root = tmp_path / "target"
     (root / "etc/xdg/xfce4").mkdir(parents=True)
-    (root / "etc/xdg/xfce4/helpers.rc").write_text("TerminalEmulator=kitty\n", encoding="utf-8")
+    (root / "etc/xdg/xfce4/helpers.rc").write_text("TerminalEmulator=witty\n", encoding="utf-8")
     (root / "etc").mkdir(exist_ok=True)
     (root / "etc/passwd").write_text(
         "ana:x:1000:1000:Ana:/home/ana:/bin/bash\n", encoding="utf-8"

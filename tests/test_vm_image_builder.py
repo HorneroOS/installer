@@ -41,7 +41,7 @@ CATALOGUE_FIXTURE = {
                 "hornero-config",
                 "horneroctl-bin",
                 "quickshell",
-                "kitty",
+                "witty-bin",
                 "sddm",
                 "hornero-greeter",
             ]

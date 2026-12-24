@@ -27,7 +27,7 @@ installation medium. No changes have been made to your disks yet.
   to inspect available presets, themes, and system capabilities.
 - **Browse Hornero Apps:** Use the Hornero Apps launcher (`horneroctl apps`)
   to preview curated open-source workstation profiles and applications.
-- **Open a Terminal:** Press `Super + Return` to launch Kitty, or check
+- **Open a Terminal:** Press `Super + Return` to launch Witty, or check
   `quick-reference.md` in this directory for keybindings and commands.
 
 ## Installing HorneroOS
@@ -53,7 +53,7 @@ Use this folder as a scratchpad while testing the HorneroOS live desktop.
 
 ## Wayland Tools Included in the Live Medium
 
-- Terminal: `kitty` (`Super + Return`)
+- Terminal: `witty` (`Super + Return`)
 - File manager: `thunar`
 - Screenshots: `grim` + `slurp`
 - Clipboard: `wl-clipboard` + `cliphist`
@@ -66,7 +66,7 @@ QUICK_REFERENCE_MD = """\
 
 | Action | Shortcut / Command |
 |---|---|
-| Open Terminal (Kitty) | `Super + Return` |
+| Open Terminal (Witty) | `Super + Return` |
 | App Launcher / Hornero Apps | `Super + D` |
 | Hornero Welcome | `horneroctl welcome` |
 | System Diagnostics | `horneroctl doctor` |

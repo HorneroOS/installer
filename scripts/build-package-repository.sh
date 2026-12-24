@@ -80,15 +80,23 @@ print(yaml.safe_load(open(sys.argv[1], encoding="utf-8"))["aur"]["repository"].r
 PY
 )
 
-while IFS=$'\t' read -r pkgname revision expected_version; do
+while IFS=$'\t' read -r pkgname revision expected_version pkg_repo pkg_subdir; do
   [[ -n "$pkgname" ]] || continue
   source_dir="$work/$pkgname"
-  git clone --quiet --no-checkout "$aur_repository/${pkgname}.git" "$source_dir"
+  if [[ -n "$pkg_repo" ]]; then
+    git clone --quiet --no-checkout "$pkg_repo" "$source_dir"
+  else
+    git clone --quiet --no-checkout "$aur_repository/${pkgname}.git" "$source_dir"
+  fi
   git -C "$source_dir" checkout --quiet --detach "$revision"
   actual_revision=$(git -C "$source_dir" rev-parse HEAD)
   [[ "$actual_revision" == "$revision" ]] || { echo "AUR revision mismatch: $pkgname" >&2; exit 1; }
+  build_dir="$source_dir"
+  if [[ -n "$pkg_subdir" ]]; then
+    build_dir="$source_dir/$pkg_subdir"
+  fi
   chown -R builder:builder "$source_dir"
-  srcinfo=$(runuser -u builder -- makepkg --printsrcinfo --dir "$source_dir")
+  srcinfo=$(runuser -u builder -- makepkg --printsrcinfo --dir "$build_dir")
   actual_version=$(printf '%s\n' "$srcinfo" | awk '$1 == "epoch" { epoch = $3 } $1 == "pkgver" { version = $3 } $1 == "pkgrel" { release = $3 } END { prefix = (epoch != "" && epoch != "0") ? epoch ":" : ""; print prefix version "-" release }')
   [[ "$actual_version" == "$expected_version" ]] || {
     printf 'Pinned AUR recipe %s declares %s, expected %s. Refresh the lock intentionally.\n' "$pkgname" "$actual_version" "$expected_version" >&2
@@ -102,8 +110,8 @@ while IFS=$'\t' read -r pkgname revision expected_version; do
     fi
     pacman_retry pacman --config "$pacman_conf" -S --needed --noconfirm "${build_dependencies[@]}"
   fi
-  runuser -u builder -- env VJOBS="$jobs" MAKEFLAGS="-j$jobs" makepkg --nodeps --noconfirm --force --cleanbuild --dir "$source_dir"
-  mapfile -t artifacts < <(find "$source_dir" -maxdepth 1 -type f -name '*.pkg.tar.*' -print | sort)
+  runuser -u builder -- env VJOBS="$jobs" MAKEFLAGS="-j$jobs" makepkg --nodeps --noconfirm --force --cleanbuild --dir "$build_dir"
+  mapfile -t artifacts < <(find "$build_dir" -maxdepth 1 -type f -name '*.pkg.tar.*' -print | sort)
   ((${#artifacts[@]})) || { echo "makepkg produced no packages: $pkgname" >&2; exit 1; }
   for artifact in "${artifacts[@]}"; do
     [[ -f "$artifact" ]] || { echo "Expected package artifact is missing: $artifact" >&2; exit 1; }
@@ -142,7 +150,9 @@ import yaml
 
 lock = yaml.safe_load(open(sys.argv[1], encoding="utf-8"))
 for name, package in lock["aur"]["packages"].items():
-    print(f'{name}\t{package["revision"]}\t{package["version"]}')
+    repo = package.get("repository", "")
+    subdir = package.get("subdir", "")
+    print(f'{name}\t{package["revision"]}\t{package["version"]}\t{repo}\t{subdir}')
 PY
 )
 

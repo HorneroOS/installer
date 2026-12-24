@@ -269,7 +269,7 @@
       "polkit-gnome",
       "quickshell",
       "exo",
-      "kitty",
+      "witty-bin",
       "thunar",
       "networkmanager",
       "xdg-desktop-portal",
@@ -344,5 +344,5 @@
   },
   "kind": "InstalledProfile",
   "profilePackage": "hornero-profile-gaming-niri",
-  "sourceRevision": "0a7f55cb1335b38bc9a012b1add7718edcc1b49c"
+  "sourceRevision": "c45f85c3831983833cfd71b8d4cd471eea11a3d7"
 }

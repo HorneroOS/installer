@@ -116,7 +116,7 @@ def _synthetic_catalog() -> dict:
 def _fake_target(tmp_path: Path) -> Path:
     root = tmp_path / "target"
     (root / "etc/xdg/xfce4").mkdir(parents=True)
-    (root / "etc/xdg/xfce4/helpers.rc").write_text("TerminalEmulator=kitty\n", encoding="utf-8")
+    (root / "etc/xdg/xfce4/helpers.rc").write_text("TerminalEmulator=witty\n", encoding="utf-8")
     (root / "etc/passwd").write_text("ana:x:1000:1000:Ana:/home/ana:/bin/zsh\n", encoding="utf-8")
     (root / "home/ana").mkdir(parents=True)
     (root / "usr/lib/hornero").mkdir(parents=True)

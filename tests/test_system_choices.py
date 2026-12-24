@@ -133,7 +133,7 @@ def test_appearance_seeded_from_plan_and_never_overwritten(tmp_path):
     root = _root(tmp_path)
     (root / "etc").mkdir(exist_ok=True)
     (root / "etc/xdg/xfce4").mkdir(parents=True)
-    (root / "etc/xdg/xfce4/helpers.rc").write_text("TerminalEmulator=kitty\n")
+    (root / "etc/xdg/xfce4/helpers.rc").write_text("TerminalEmulator=witty\n")
     (root / "home/ana").mkdir(parents=True)
     (root / "etc/passwd").write_text("ana:x:1000:1000::/home/ana:/usr/bin/zsh\n")
     plan = plan_mod.build_plan(_selection(), ALLOWLIST)
