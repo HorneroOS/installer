@@ -53,7 +53,7 @@ aur:
       version: 0.5.0-1
       revision: b6dad968d69aadbf4644d8fc26ae3c02a8682d13
     witty-bin:
-      version: 0.0.9-1
-      revision: 07c54c44319b17dbdead86446ac570c5daf37a2b
+      version: 0.0.14-1
+      revision: dfc05fe0c695f856bb13c87bbb7d5d848351f3ee
       repository: https://github.com/witty-terminal/aur-package.git
       subdir: witty-bin
