@@ -91,6 +91,94 @@ install is a later, user-approved manual step outside the installer
 (HorneroOS/hornero `docs/studio-artcraft.md`). Cancel or failure of that
 later step does not affect the installed system.
 
+### Sync the installer lock
+
+Use [`installer.lock.yaml`](../installer.lock.yaml) to reproduce an installer
+without following the tip of the product repository. Run the
+[development checks](../README.md#development-checks) first. Use the same
+shell, `$work` directory and virtual environment from the installer root.
+
+1. In a sibling `../hornero` checkout, select the `HorneroOS/hornero` release
+   commit for `product.revision`. For a dry run, use the current locked commit.
+   From the installer root, read its full revision and hash the two Git blobs.
+
+   ```sh
+   git -C ../hornero rev-parse HEAD
+   git -C ../hornero show HEAD:editions/catalogue.yaml > "$work/catalogue.yaml" &&
+     sha256sum "$work/catalogue.yaml"
+   git -C ../hornero show HEAD:scripts/resolve-edition.py > "$work/resolver.py" &&
+     sha256sum "$work/resolver.py"
+   ```
+
+2. Compare the results, in order, with `product.catalogueSha256` and
+   `product.resolverSha256`. For an intentional update, change the revision
+   and both digests together. Check the kernel providers and performance
+   profiles against `product.compatibleCatalogueSchema`. The renderer checks
+   the file hashes before running the resolver, including on a cache hit.
+3. Review the other inputs separately. `arch` fixes the package snapshot and
+   architecture. `calamares` identifies the installer source and the archive
+   used for schema checks. `profileMedia` records the website revision and
+   hashes for the source image and packaged preview. `aur.packages` pairs
+   each package version with its packaging commit. See the
+   [release checklist](release-iso.md) when refreshing those pins.
+
+To reproduce the [CI render checks](../.github/workflows/installer-config.yml),
+use a fresh temporary directory. The first render downloads the locked
+product source. The second reuses the private cache.
+
+```sh
+out=$(mktemp -d)
+python3 scripts/render-installer-catalogue.py \
+  --cache-dir "$work/product-cache" --output "$out/packagechooser.conf" \
+  --profile-packages-dir "$out/profile-packages"
+python3 scripts/render-netinstall.py \
+  --cache-dir "$work/product-cache" --output "$out/netinstall.conf"
+cmp image/calamares/modules/packagechooser.conf "$out/packagechooser.conf"
+cmp image/calamares/modules/compositions.json "$out/compositions.json"
+cmp image/calamares/modules/netinstall.conf "$out/netinstall.conf"
+```
+
+An unchanged lock should yield three silent comparisons. For a pin update,
+review the differences and commit the affected module files with the lock.
+Run the checks again against those files. The per-composition package recipes
+stay in the temporary directory.
+
+Some render tests skip when the product source is absent. With a clean
+sibling checkout at the locked commit, include them with
+`HORNEROS_PRODUCT_SOURCE=../hornero python3 -m pytest tests/ -q`.
+
+For a local experiment with an unreleased checkout, preview the chooser
+in its own directory.
+
+```sh
+python3 scripts/render-installer-catalogue.py \
+  --product-source ../hornero --allow-unpinned-source \
+  --output "$work/preview/packagechooser.conf"
+```
+
+`--product-source` alone still verifies both hashes. Only the catalogue
+renderer accepts `--allow-unpinned-source`, and it requires a local source.
+The preview's `compositions.json` still records the locked revision. Keep
+preview files out of a pin update and rerun the verified render above.
+
+### Check the Calamares schemas
+
+CI also checks the local configuration against the pinned Calamares schemas.
+From the same shell, verify the archive before extracting it.
+
+```sh
+url=$(python3 -c 'import yaml; print(yaml.safe_load(open("installer.lock.yaml"))["calamares"]["archive"])')
+sha=$(python3 -c 'import yaml; print(yaml.safe_load(open("installer.lock.yaml"))["calamares"]["sha256"])')
+curl -fsSL "$url" -o "$work/calamares.tar.gz" &&
+  printf '%s  %s\n' "$sha" "$work/calamares.tar.gz" | sha256sum --check &&
+  mkdir "$work/calamares" &&
+  tar -xzf "$work/calamares.tar.gz" --strip-components=1 -C "$work/calamares" &&
+  python3 scripts/check-installer.py --schema-root "$work/calamares/src/modules"
+```
+
+These checks cover configuration and generated files. Boot and installation
+results require separate [installation acceptance](#installation-acceptance).
+
 ## State ownership
 
 Target files and package state should be traceable to a Calamares stage and the
