@@ -276,13 +276,19 @@ def install_cpu_ucode(
     cpuinfo_path: Path = Path("/proc/cpuinfo"),
     runner=_run,
 ) -> str | None:
-    """Install matching CPU microcode package when not offline."""
+    """Install matching CPU microcode package when not offline.
+
+    Runs after ``shellprocess@cleanup`` has restored normal Arch mirrors, so
+    refreshing the sync database (``-Sy``) prevents 404s when the snapshot
+    microcode version has been superseded; ``amd-ucode`` and ``intel-ucode``
+    are dependency-free firmware archives.
+    """
     if offline:
         return None
     ucode = detect_cpu_ucode(cpuinfo_path)
     if ucode is None:
         return None
-    argv = ["arch-chroot", str(root), "pacman", "-S", "--noconfirm", "--needed", ucode]
+    argv = ["arch-chroot", str(root), "pacman", "-Sy", "--noconfirm", "--needed", ucode]
     if runner(argv) != 0:
         raise RuntimeError(f"CPU microcode transaction failed: {ucode}")
     return ucode

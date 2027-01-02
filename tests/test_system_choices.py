@@ -128,8 +128,8 @@ def test_absent_plan_installs_cpu_ucode_and_gaming_default_perf_profile(tmp_path
         )
         is None
     )
-    # Installs CPU microcode, never invokes pacman for scx-scheds, and does not enable scx_loader.
-    assert calls == [["arch-chroot", str(root.resolve()), "pacman", "-S", "--noconfirm", "--needed", "intel-ucode"]]
+    # Installs CPU microcode with refreshed sync DB, never invokes pacman for scx-scheds, and does not enable scx_loader.
+    assert calls == [["arch-chroot", str(root.resolve()), "pacman", "-Sy", "--noconfirm", "--needed", "intel-ucode"]]
     assert (root / "etc/hornero/default-perf-profile").read_text(encoding="utf-8") == "gaming\n"
     perf_json = json.loads((root / "etc/hornero/performance-profile.json").read_text(encoding="utf-8"))
     assert perf_json["profile"] == "gaming"
