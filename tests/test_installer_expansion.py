@@ -81,6 +81,10 @@ def test_cpp_progressive_disclosure_accessibility_and_bilingual_present():
     assert "cpuIsaLevel" in config
     assert "hasTpm2" in config
     assert "secureBootStatus" in config
+    assert "podman, distrobox" in page
+    profiles_doc = json.loads((CALAMARES / "modules/hornero-workstation-profiles.json").read_text(encoding="utf-8"))
+    for profile in profiles_doc["profiles"]:
+        assert f'QStringLiteral( "{profile["id"]}" )' in page, profile["id"]
 
 
 @pytest.mark.skipif(
@@ -175,7 +179,7 @@ def test_full_expansion_plan_seeds_nest_extensions_dev_and_verifies_snapper(tmp_
         proprietaryConsent=True,
     )
     plan = plan_mod.build_plan(selection, ALLOWLIST)
-    assert {"base-devel", "git", "gdb", "strace"} <= set(plan["packages"])
+    assert {"base-devel", "git", "gdb", "strace", "podman", "distrobox"} <= set(plan["packages"])
     assert plan["nestConfig"]["id"] == "gaming"
     assert plan["nestConfig"]["personality"] == "arcade"
     assert plan["extensionConfig"]["requiresExplicitConsent"] is True
@@ -188,8 +192,8 @@ def test_full_expansion_plan_seeds_nest_extensions_dev_and_verifies_snapper(tmp_
     res = choices_mod.apply_system_choices(
         root, ALLOWLIST, runner=lambda argv: calls.append(argv) or 0, offline=False
     )
-    assert res["developerPackages"] == ["base-devel", "git", "gdb", "strace"]
-    assert any("base-devel" in cmd for cmd in calls)
+    assert res["developerPackages"] == ["base-devel", "git", "gdb", "strace", "podman", "distrobox"]
+    assert any("base-devel" in cmd and "podman" in cmd and "distrobox" in cmd for cmd in calls)
 
     defaults_mod.configure_user_defaults(root, profiles_path=CALAMARES / "modules/hornero-workstation-profiles.json")
 

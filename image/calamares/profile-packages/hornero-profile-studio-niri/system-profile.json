@@ -68,7 +68,7 @@
           "optional": true,
           "source": "arch-extra",
           "sourceUrl": "https://archlinux.org/packages/extra/x86_64/reaper/",
-          "support": "planned"
+          "support": "supported"
         },
         "source": "arch-extra"
       },
@@ -85,7 +85,7 @@
           "optional": true,
           "source": "arch-extra",
           "sourceUrl": "https://archlinux.org/packages/extra/x86_64/yabridge/",
-          "support": "planned"
+          "support": "supported"
         },
         "source": "arch-extra"
       }
@@ -104,7 +104,7 @@
         "optional": false,
         "source": "arch-extra",
         "sourceUrl": "https://archlinux.org/packages/extra/x86_64/ardour/",
-        "support": "planned"
+        "support": "supported"
       },
       "blender": {
         "installMethod": "pacman-repository",
@@ -123,7 +123,7 @@
         "optional": false,
         "source": "arch-extra",
         "sourceUrl": "https://archlinux.org/packages/extra/x86_64/blender/",
-        "support": "planned"
+        "support": "supported"
       },
       "ffmpeg": {
         "installMethod": "pacman-repository",
@@ -134,7 +134,7 @@
         "optional": false,
         "source": "arch-extra",
         "sourceUrl": "https://archlinux.org/packages/extra/x86_64/ffmpeg/",
-        "support": "planned"
+        "support": "supported"
       },
       "guitarix": {
         "installMethod": "pacman-repository",
@@ -147,7 +147,7 @@
         "optional": false,
         "source": "arch-extra",
         "sourceUrl": "https://archlinux.org/packages/extra/x86_64/guitarix/",
-        "support": "planned"
+        "support": "supported"
       },
       "kdenlive": {
         "installMethod": "pacman-repository",
@@ -158,7 +158,7 @@
         "optional": false,
         "source": "arch-extra",
         "sourceUrl": "https://archlinux.org/packages/extra/x86_64/kdenlive/",
-        "support": "planned"
+        "support": "supported"
       },
       "krita": {
         "installMethod": "pacman-repository",
@@ -169,7 +169,7 @@
         "optional": false,
         "source": "arch-extra",
         "sourceUrl": "https://archlinux.org/packages/extra/x86_64/krita/",
-        "support": "planned"
+        "support": "supported"
       },
       "lsp-plugins": {
         "installMethod": "pacman-repository",
@@ -180,7 +180,7 @@
         "optional": false,
         "source": "arch-extra",
         "sourceUrl": "https://archlinux.org/packages/extra/x86_64/lsp-plugins/",
-        "support": "planned"
+        "support": "supported"
       },
       "obs-studio": {
         "installMethod": "pacman-repository",
@@ -191,7 +191,7 @@
         "optional": false,
         "source": "arch-extra",
         "sourceUrl": "https://archlinux.org/packages/extra/x86_64/obs-studio/",
-        "support": "planned"
+        "support": "supported"
       },
       "pipewire": {
         "installMethod": "pacman-repository",
@@ -203,7 +203,7 @@
         "optional": false,
         "source": "arch-extra",
         "sourceUrl": "https://archlinux.org/packages/extra/x86_64/pipewire/",
-        "support": "planned"
+        "support": "supported"
       },
       "pipewire-alsa": {
         "installMethod": "pacman-repository",
@@ -214,7 +214,7 @@
         "optional": false,
         "source": "arch-extra",
         "sourceUrl": "https://archlinux.org/packages/extra/x86_64/pipewire-alsa/",
-        "support": "planned"
+        "support": "supported"
       },
       "pipewire-audio": {
         "installMethod": "pacman-repository",
@@ -225,7 +225,7 @@
         "optional": false,
         "source": "arch-extra",
         "sourceUrl": "https://archlinux.org/packages/extra/x86_64/pipewire-audio/",
-        "support": "planned"
+        "support": "supported"
       },
       "pipewire-jack": {
         "installMethod": "pacman-repository",
@@ -238,7 +238,7 @@
         "optional": false,
         "source": "arch-extra",
         "sourceUrl": "https://archlinux.org/packages/extra/x86_64/pipewire-jack/",
-        "support": "planned"
+        "support": "supported"
       },
       "pipewire-pulse": {
         "installMethod": "pacman-repository",
@@ -249,7 +249,7 @@
         "optional": false,
         "source": "arch-extra",
         "sourceUrl": "https://archlinux.org/packages/extra/x86_64/pipewire-pulse/",
-        "support": "planned"
+        "support": "supported"
       },
       "qpwgraph": {
         "installMethod": "pacman-repository",
@@ -260,7 +260,7 @@
         "optional": false,
         "source": "arch-extra",
         "sourceUrl": "https://archlinux.org/packages/extra/x86_64/qpwgraph/",
-        "support": "planned"
+        "support": "supported"
       },
       "realtime-privileges": {
         "installMethod": "pacman-repository",
@@ -271,7 +271,7 @@
         "optional": false,
         "source": "arch-extra",
         "sourceUrl": "https://archlinux.org/packages/extra/x86_64/realtime-privileges/",
-        "support": "planned"
+        "support": "supported"
       },
       "rtkit": {
         "installMethod": "pacman-repository",
@@ -283,7 +283,7 @@
         "optional": false,
         "source": "arch-extra",
         "sourceUrl": "https://archlinux.org/packages/extra/x86_64/rtkit/",
-        "support": "planned"
+        "support": "supported"
       },
       "wireplumber": {
         "installMethod": "pacman-repository",
@@ -294,7 +294,7 @@
         "optional": false,
         "source": "arch-extra",
         "sourceUrl": "https://archlinux.org/packages/extra/x86_64/wireplumber/",
-        "support": "planned"
+        "support": "supported"
       }
     },
     "packageSets": [
@@ -410,5 +410,5 @@
   },
   "kind": "InstalledProfile",
   "profilePackage": "hornero-profile-studio-niri",
-  "sourceRevision": "c45f85c3831983833cfd71b8d4cd471eea11a3d7"
+  "sourceRevision": "8fce38819f9c3cdb63f0e13830eccb4353f53852"
 }

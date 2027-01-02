@@ -1,13 +1,13 @@
 apiVersion: hornero.os/installer-lock/v1
-# M2 Performance Platform compatibility: `product` remains pinned to the latest
-# published Hornero tag until M6 Phase A merges `HorneroOS/hornero` (which adds
-# kernelProviders, CachyOS kernels, performanceProfiles, and updated desktop sets);
-# local M2 catalogue rendering uses `--product-source <hornero> --allow-unpinned-source`.
+# Product pin: `HorneroOS/hornero` catalogue and resolver (including
+# kernelProviders, CachyOS kernels, performanceProfiles, updated desktop/gaming
+# sets, and hardened provenance/AUR filtering). Local unreleased experiments can
+# still preview with `--product-source <hornero> --allow-unpinned-source`.
 product:
   repository: https://github.com/HorneroOS/hornero.git
-  revision: c45f85c3831983833cfd71b8d4cd471eea11a3d7
-  catalogueSha256: 9bc09ea2ac387bfdf03917e596697afbfba27577887ed73ff63d90a2ce0bbe34
-  resolverSha256: 619b9fa88540c2677a99bbb0829adc8f61714d62aef39c27d5afd865b027872b
+  revision: 8fce38819f9c3cdb63f0e13830eccb4353f53852
+  catalogueSha256: abac87b884fb52d0b7baa1d9317d81389cd3f1f46e94ddf2dd9f6e71d22b3c66
+  resolverSha256: 0777e3bfb78ae500586aa5b9ff2d7b16cdbbffc79f1b3af6cae643d30b27c071
   compatibleCatalogueSchema:
     kernelProviders: [arch-official, cachyos]
     performanceProfiles: [balanced, performance, development, studio, gaming, competitive-gaming, battery]
@@ -32,26 +32,26 @@ aur:
   repository: https://aur.archlinux.org
   packages:
     hornero-config:
-      version: 0.14.1-1
-      revision: 6c9c40f6a66d69f6b60d842ff49b48104f36bb3e
+      version: 0.23.0-1
+      revision: f5040886c83bdc03a4989c48ea8536c9a6310cff
     horneroctl-bin:
-      version: 1:0.3.1-1
-      revision: 0f80967c00189e61c63ad435582f7e03ee5227f5
+      version: 1:0.7.0-1
+      revision: 3cb4a3b6ae177c6494cef077e31e70039edbca91
     libcava:
       version: 1.0.0-1
       revision: 39403443c8208f5d9adaaed7c8347c439efe52cf
     hornero-shell:
-      version: 2.2.1-2
-      revision: 55a350dad109ccbf6ee73e86dd4c635532d3f62f
+      version: 2.9.0-2
+      revision: 2a48f9a427410acacef888e1ee16d5e0b389b7ff
     hornero-greeter-media-base:
       version: 1.0.0-2
       revision: c0a14c163d1e7ba6ded53fa6a3cf0d05903c3c27
     hornero-greeter:
-      version: 1.6.0-1
-      revision: 75670b6bdfa6905bb17b7cddcb8720d6287a7a2d
+      version: 1.7.0-1
+      revision: acfdefa5a4321ab1216519ee9359562c7ce4b200
     hornero-greeter-greetd:
-      version: 0.5.0-1
-      revision: b6dad968d69aadbf4644d8fc26ae3c02a8682d13
+      version: 0.6.0-1
+      revision: 6319061e887804c0c93558750dc241d1c36eefb8
     witty-bin:
       version: 0.0.16-1
       revision: 2ce348f88502a98d5eb9e4a7cbf7a962890afaed

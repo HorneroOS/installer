@@ -257,8 +257,8 @@ HorneroSystemPage::HorneroSystemPage( HorneroSystemConfig* config, QWidget* pare
     m_editionDescription->setWordWrap( true );
     m_developerCapability = new QCheckBox(
         biText( es,
-                QStringLiteral( "Add Developer capability (base-devel, git, gdb, strace; configures development readiness)" ),
-                QStringLiteral( "Agregar capacidad Developer (base-devel, git, gdb, strace; prepara entorno de desarrollo)" ) ) );
+                QStringLiteral( "Add Developer capability (base-devel, git, gdb, strace, podman, distrobox; configures development readiness)" ),
+                QStringLiteral( "Agregar capacidad Developer (base-devel, git, gdb, strace, podman, distrobox; prepara entorno de desarrollo)" ) ) );
     m_developerCapability->setAccessibleName( tr( "Developer capability" ) );
 
     editionLayout->addWidget( editionLabel, 0, 0 );
@@ -322,18 +322,24 @@ HorneroSystemPage::HorneroSystemPage( HorneroSystemConfig* config, QWidget* pare
     bundlesLayout->addWidget( wsNote );
 
     auto* wsGrid = new QGridLayout();
+    m_wsMinimal = new QCheckBox( QStringLiteral( "Minimal Desktop" ) );
     m_wsEveryday = new QCheckBox( QStringLiteral( "Everyday Desktop" ) );
+    m_wsWorkProductivity = new QCheckBox( QStringLiteral( "Work & Productivity" ) );
     m_wsSoftwareDev = new QCheckBox( QStringLiteral( "Software Development" ) );
     m_wsAiNative = new QCheckBox( QStringLiteral( "AI-Native Workstation" ) );
     m_wsCreativeStudio = new QCheckBox( QStringLiteral( "Creative Studio" ) );
     m_wsMusicAudio = new QCheckBox( QStringLiteral( "Music & Audio Production" ) );
     m_wsGaming = new QCheckBox( QStringLiteral( "Gaming Workstation" ) );
-    wsGrid->addWidget( m_wsEveryday, 0, 0 );
-    wsGrid->addWidget( m_wsSoftwareDev, 0, 1 );
-    wsGrid->addWidget( m_wsAiNative, 0, 2 );
-    wsGrid->addWidget( m_wsCreativeStudio, 1, 0 );
-    wsGrid->addWidget( m_wsMusicAudio, 1, 1 );
-    wsGrid->addWidget( m_wsGaming, 1, 2 );
+    m_wsEducationResearch = new QCheckBox( QStringLiteral( "Education & Research" ) );
+    wsGrid->addWidget( m_wsMinimal, 0, 0 );
+    wsGrid->addWidget( m_wsEveryday, 0, 1 );
+    wsGrid->addWidget( m_wsWorkProductivity, 0, 2 );
+    wsGrid->addWidget( m_wsSoftwareDev, 1, 0 );
+    wsGrid->addWidget( m_wsAiNative, 1, 1 );
+    wsGrid->addWidget( m_wsCreativeStudio, 1, 2 );
+    wsGrid->addWidget( m_wsMusicAudio, 2, 0 );
+    wsGrid->addWidget( m_wsGaming, 2, 1 );
+    wsGrid->addWidget( m_wsEducationResearch, 2, 2 );
     bundlesLayout->addLayout( wsGrid );
 
     auto* extNote = new QLabel(
@@ -568,12 +574,15 @@ HorneroSystemPage::HorneroSystemPage( HorneroSystemConfig* config, QWidget* pare
     connect( m_personality, &QComboBox::currentTextChanged, this, onChange );
     connect( m_starterNest, &QComboBox::currentTextChanged, this, onChange );
     connect( m_perfProfile, &QComboBox::currentTextChanged, this, onChange );
+    connect( m_wsMinimal, &QCheckBox::toggled, this, onChange );
     connect( m_wsEveryday, &QCheckBox::toggled, this, onChange );
+    connect( m_wsWorkProductivity, &QCheckBox::toggled, this, onChange );
     connect( m_wsSoftwareDev, &QCheckBox::toggled, this, onChange );
     connect( m_wsAiNative, &QCheckBox::toggled, this, onChange );
     connect( m_wsCreativeStudio, &QCheckBox::toggled, this, onChange );
     connect( m_wsMusicAudio, &QCheckBox::toggled, this, onChange );
     connect( m_wsGaming, &QCheckBox::toggled, this, onChange );
+    connect( m_wsEducationResearch, &QCheckBox::toggled, this, onChange );
     connect( m_extBase, &QCheckBox::toggled, this, onChange );
     connect( m_extDeveloper, &QCheckBox::toggled, this, onChange );
     connect( m_extStudio, &QCheckBox::toggled, this, onChange );
@@ -608,12 +617,15 @@ HorneroSystemPage::syncToConfig()
     m_config->setStarterNest( m_starterNest->currentText() );
 
     QStringList ws;
+    if ( m_wsMinimal->isChecked() ) ws << QStringLiteral( "minimal" );
     if ( m_wsEveryday->isChecked() ) ws << QStringLiteral( "everyday-desktop" );
+    if ( m_wsWorkProductivity->isChecked() ) ws << QStringLiteral( "work-productivity" );
     if ( m_wsSoftwareDev->isChecked() ) ws << QStringLiteral( "software-development" );
     if ( m_wsAiNative->isChecked() ) ws << QStringLiteral( "ai-native-workstation" );
     if ( m_wsCreativeStudio->isChecked() ) ws << QStringLiteral( "creative-studio" );
     if ( m_wsMusicAudio->isChecked() ) ws << QStringLiteral( "music-audio-production" );
     if ( m_wsGaming->isChecked() ) ws << QStringLiteral( "gaming" );
+    if ( m_wsEducationResearch->isChecked() ) ws << QStringLiteral( "education-research" );
     m_config->setSelectedWorkstationProfiles( ws );
 
     QStringList ext;

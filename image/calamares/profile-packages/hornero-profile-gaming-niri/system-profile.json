@@ -8,10 +8,13 @@
     "audioModes": null,
     "compositor": "niri",
     "compositorMaturity": "supported",
+    "defaultPerformanceProfile": "gaming",
     "edition": "gaming",
     "maturity": "supported",
     "optionalIntegrations": [],
-    "optionalPackages": [],
+    "optionalPackages": [
+      "lib32-gst-plugins-base"
+    ],
     "packageProvenance": {
       "gamemode": {
         "installMethod": "pacman-repository",
@@ -23,7 +26,7 @@
         "optional": false,
         "source": "arch-extra",
         "sourceUrl": "https://archlinux.org/packages/extra/x86_64/gamemode/",
-        "support": "planned"
+        "support": "supported"
       },
       "gamescope": {
         "installMethod": "pacman-repository",
@@ -37,7 +40,7 @@
         "optional": false,
         "source": "arch-extra",
         "sourceUrl": "https://archlinux.org/packages/extra/x86_64/gamescope/",
-        "support": "planned"
+        "support": "supported"
       },
       "lib32-gamemode": {
         "installMethod": "pacman-repository",
@@ -48,19 +51,7 @@
         "optional": false,
         "source": "arch-multilib",
         "sourceUrl": "https://archlinux.org/packages/multilib/x86_64/lib32-gamemode/",
-        "support": "planned"
-      },
-      "lib32-gst-plugins-base": {
-        "installMethod": "manual",
-        "licenseClass": "open-source",
-        "licenses": [
-          "LGPL-2.1-or-later"
-        ],
-        "notes": "AUR-only on Arch (dropped from multilib). Manual install only; HorneroOS never executes AUR build recipes on the user's behalf.",
-        "optional": true,
-        "source": "aur",
-        "sourceUrl": "https://aur.archlinux.org/packages/lib32-gst-plugins-base",
-        "support": "planned"
+        "support": "supported"
       },
       "lib32-mangohud": {
         "installMethod": "pacman-repository",
@@ -71,7 +62,7 @@
         "optional": false,
         "source": "arch-multilib",
         "sourceUrl": "https://archlinux.org/packages/multilib/x86_64/lib32-mangohud/",
-        "support": "planned"
+        "support": "supported"
       },
       "lib32-mesa": {
         "installMethod": "pacman-repository",
@@ -82,7 +73,7 @@
         "optional": false,
         "source": "arch-multilib",
         "sourceUrl": "https://archlinux.org/packages/multilib/x86_64/lib32-mesa/",
-        "support": "planned"
+        "support": "supported"
       },
       "lib32-pipewire": {
         "installMethod": "pacman-repository",
@@ -93,7 +84,7 @@
         "optional": false,
         "source": "arch-multilib",
         "sourceUrl": "https://archlinux.org/packages/multilib/x86_64/lib32-pipewire/",
-        "support": "planned"
+        "support": "supported"
       },
       "lib32-vulkan-icd-loader": {
         "installMethod": "pacman-repository",
@@ -104,7 +95,7 @@
         "optional": false,
         "source": "arch-multilib",
         "sourceUrl": "https://archlinux.org/packages/multilib/x86_64/lib32-vulkan-icd-loader/",
-        "support": "planned"
+        "support": "supported"
       },
       "lib32-vulkan-intel": {
         "installMethod": "pacman-repository",
@@ -115,7 +106,7 @@
         "optional": false,
         "source": "arch-multilib",
         "sourceUrl": "https://archlinux.org/packages/multilib/x86_64/lib32-vulkan-intel/",
-        "support": "planned"
+        "support": "supported"
       },
       "lib32-vulkan-radeon": {
         "installMethod": "pacman-repository",
@@ -126,7 +117,7 @@
         "optional": false,
         "source": "arch-multilib",
         "sourceUrl": "https://archlinux.org/packages/multilib/x86_64/lib32-vulkan-radeon/",
-        "support": "planned"
+        "support": "supported"
       },
       "mangohud": {
         "installMethod": "pacman-repository",
@@ -138,7 +129,7 @@
         "optional": false,
         "source": "arch-extra",
         "sourceUrl": "https://archlinux.org/packages/extra/x86_64/mangohud/",
-        "support": "planned"
+        "support": "supported"
       },
       "mesa": {
         "installMethod": "pacman-repository",
@@ -149,7 +140,7 @@
         "optional": false,
         "source": "arch-extra",
         "sourceUrl": "https://archlinux.org/packages/extra/x86_64/mesa/",
-        "support": "planned"
+        "support": "supported"
       },
       "protontricks": {
         "installMethod": "pacman-repository",
@@ -160,7 +151,7 @@
         "optional": false,
         "source": "arch-extra",
         "sourceUrl": "https://archlinux.org/packages/extra/any/protontricks/",
-        "support": "planned"
+        "support": "supported"
       },
       "steam-devices": {
         "installMethod": "pacman-repository",
@@ -172,7 +163,7 @@
         "optional": false,
         "source": "arch-multilib",
         "sourceUrl": "https://archlinux.org/packages/multilib/x86_64/steam-devices/",
-        "support": "planned"
+        "support": "supported"
       },
       "ttf-liberation": {
         "installMethod": "pacman-repository",
@@ -183,7 +174,7 @@
         "optional": false,
         "source": "arch-extra",
         "sourceUrl": "https://archlinux.org/packages/extra/x86_64/ttf-liberation/",
-        "support": "planned"
+        "support": "supported"
       },
       "vulkan-icd-loader": {
         "installMethod": "pacman-repository",
@@ -194,7 +185,7 @@
         "optional": false,
         "source": "arch-extra",
         "sourceUrl": "https://archlinux.org/packages/extra/x86_64/vulkan-icd-loader/",
-        "support": "planned"
+        "support": "supported"
       },
       "vulkan-intel": {
         "installMethod": "pacman-repository",
@@ -205,7 +196,7 @@
         "optional": false,
         "source": "arch-extra",
         "sourceUrl": "https://archlinux.org/packages/extra/x86_64/vulkan-intel/",
-        "support": "planned"
+        "support": "supported"
       },
       "vulkan-radeon": {
         "installMethod": "pacman-repository",
@@ -216,7 +207,7 @@
         "optional": false,
         "source": "arch-extra",
         "sourceUrl": "https://archlinux.org/packages/extra/x86_64/vulkan-radeon/",
-        "support": "planned"
+        "support": "supported"
       },
       "vulkan-tools": {
         "installMethod": "pacman-repository",
@@ -227,7 +218,7 @@
         "optional": false,
         "source": "arch-extra",
         "sourceUrl": "https://archlinux.org/packages/extra/x86_64/vulkan-tools/",
-        "support": "planned"
+        "support": "supported"
       },
       "xorg-xwayland": {
         "installMethod": "pacman-repository",
@@ -239,7 +230,7 @@
         "optional": false,
         "source": "arch-extra",
         "sourceUrl": "https://archlinux.org/packages/extra/x86_64/xorg-xwayland/",
-        "support": "planned"
+        "support": "supported"
       }
     },
     "packageSets": [
@@ -331,7 +322,6 @@
       "lib32-pipewire",
       "ttf-liberation",
       "protontricks",
-      "lib32-gst-plugins-base",
       "niri",
       "xwayland-satellite",
       "xdg-desktop-portal-gnome",
@@ -344,5 +334,5 @@
   },
   "kind": "InstalledProfile",
   "profilePackage": "hornero-profile-gaming-niri",
-  "sourceRevision": "c45f85c3831983833cfd71b8d4cd471eea11a3d7"
+  "sourceRevision": "8fce38819f9c3cdb63f0e13830eccb4353f53852"
 }

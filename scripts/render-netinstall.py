@@ -15,10 +15,11 @@ canonical scripts/resolve-edition.py. Nothing is hand-listed here:
 - Capabilities are the catalogue capability package lists.
 - Individual applications are the curated open-source catalogue
   applications, one tickable item each.
-- AUR-only packages are NOT rendered: bottles, vkbasalt and
-  lib32-vkbasalt exist only in the AUR (verified against Arch
-  core/extra/multilib), and the target has no AUR helper, so
-  offering them would tick a box that cannot install anything.
+- AUR-only packages are NOT rendered: bottles, vkbasalt,
+  lib32-vkbasalt and lib32-gst-plugins-base exist only in the AUR
+  (verified against Arch core/extra/multilib), and the target has no
+  AUR helper, so offering them would tick a box that cannot install
+  anything.
 - GPU drivers are rendered only when the pinned catalogue ships
   both `gpuVendors` and complete `gpuProvenance` for every rendered
   package (HorneroOS/hornero#466, installer#115). A catalogue without
@@ -50,7 +51,7 @@ OUTPUT = ROOT / "image" / "calamares" / "modules" / "netinstall.conf"
 # netinstall must never offer to add or duplicate them.
 # AUR-only: not in Arch core/extra/multilib and not in the local
 # Hornero repository; the target pacman.conf has no AUR helper.
-AUR_ONLY_PACKAGES = {"bottles", "vkbasalt", "lib32-vkbasalt"}
+AUR_ONLY_PACKAGES = {"bottles", "vkbasalt", "lib32-vkbasalt", "lib32-gst-plugins-base"}
 
 BASE_PACKAGES = {
     "base", "linux", "linux-lts", "linux-zen", "linux-hardened",
