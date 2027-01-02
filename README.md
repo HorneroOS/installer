@@ -44,9 +44,8 @@ repository is the supported `v0.2.0` installation path.
 
 The canonical edition and package composition model lives in
 [`HorneroOS/hornero`'s `editions/catalogue.yaml`](https://github.com/HorneroOS/hornero/blob/main/editions/catalogue.yaml).
-The installer pins that source revision in [`installer.lock.yaml`](installer.lock.yaml)
-and resolves package sets through `scripts/resolve-edition.py` rather than
-maintaining an independent catalogue. In `v0.2.0`:
+The installer reads the catalogue and runs `scripts/resolve-edition.py` from
+the same pinned Hornero commit. In `v0.2.0`:
 
 - **Editions (`supported`)**: HorneroOS Desktop, HorneroOS Studio, HorneroOS Gaming.
 - **Compositors (`supported`)**: Hyprland (default) and Niri.
@@ -78,20 +77,46 @@ Report installation issues in this repository's issue tracker.
 
 ## Development checks
 
+In [`installer.lock.yaml`](installer.lock.yaml), `apiVersion` identifies the
+lock format. Review these five inputs before refreshing a pin.
+
+- `product` pins a `HorneroOS/hornero` commit. `catalogueSha256` covers
+  `editions/catalogue.yaml` and `resolverSha256` covers
+  `scripts/resolve-edition.py` at that commit. Refresh all three together.
+- `arch` selects the Arch archive snapshot and architecture.
+- `calamares` pins the installer version, source revision and archive checksum.
+- `profileMedia` ties the website preview to the packaged screenshot with
+  separate source and output hashes.
+- `aur.packages` pins each package version and packaging commit, including any
+  repository or subdirectory override.
+
+Run these checks from the repository root on Linux with Python 3.12, Bash
+and a checkout that preserves symlinks. They require no ISO build or VM.
+
 ```sh
-python3 -m pip install --user PyYAML jsonschema pytest
-python3 scripts/render-installer-catalogue.py \
-  --cache-dir "$HOME/.cache/hornero-installer" \
-  --output /tmp/hornero-installer/packagechooser.conf \
-  --profile-packages-dir /tmp/hornero-installer/profile-packages
-python3 scripts/check-installer.py
+work=$(mktemp -d)
+python3 -m venv "$work/venv"
+. "$work/venv/bin/activate"
+python3 -m pip install PyYAML jsonschema pytest
 python3 scripts/check-signal-lock.py
+python3 scripts/check-installer.py
+bin=image/archiso/airootfs/usr/local/bin
+printf '%s\0' scripts/*.sh "$bin/hornero-installer-start" \
+  "$bin/hornero-installer-run" | xargs -0 -n 1 bash -n
 python3 -m pytest tests/ -q
 ```
 
-The render command verifies the pinned catalogue and resolver hashes and
-writes the package chooser, provenance record, and per-composition metadata
-package recipes. `scripts/build-iso.sh` requires a disposable Arch VM with
+The Signal check catches old or retired package pins. The installer check
+validates the checked-in configuration. Run `bash -n` once per file because
+`bash -n scripts/*.sh` only parses the first expanded script. For the
+[CI schema and render checks](.github/workflows/installer-config.yml), follow the
+[lock sync and render steps](docs/install-stages.md#sync-the-installer-lock)
+to verify the product files and compare generated modules. That guide also
+covers the Calamares schemas and local `--allow-unpinned-source` previews.
+
+### Building an ISO
+
+`scripts/build-iso.sh` requires a disposable Arch VM with
 40 GiB free for work and 12 GiB for output (52 GiB if both share a
 filesystem), and limits compilation/compression to two workers (`VJOBS=2`).
 The `python-yaml` and `python-jsonschema` Arch packages are required alongside
