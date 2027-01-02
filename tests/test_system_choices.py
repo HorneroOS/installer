@@ -87,8 +87,90 @@ def test_absent_selection_is_noop_and_writes_no_plan(tmp_path):
     assert plan_mod.apply_system_plan(root, tmp_path / "missing.json", ALLOWLIST) is None
     assert not (root / "usr/lib/hornero/installation-plan.json").exists()
     calls = []
-    assert choices_mod.apply_system_choices(root, ALLOWLIST, runner=lambda argv: calls.append(argv) or 0) is None
+    assert (
+        choices_mod.apply_system_choices(
+            root,
+            ALLOWLIST,
+            runner=lambda argv: calls.append(argv) or 0,
+            offline=True,
+        )
+        is None
+    )
     assert calls == []
+    assert not (root / "etc/hornero/default-perf-profile").exists()
+
+
+def test_absent_plan_installs_cpu_ucode_and_gaming_default_perf_profile(tmp_path):
+    root = _root(tmp_path)
+    cpuinfo = tmp_path / "cpuinfo"
+    cpuinfo.write_text("vendor_id\t: GenuineIntel\n", encoding="utf-8")
+    (root / "usr/lib/hornero/system-profile.json").write_text(
+        json.dumps(
+            {
+                "apiVersion": "hornero.os/v1",
+                "kind": "InstalledProfile",
+                "edition": {
+                    "edition": "gaming",
+                    "defaultPerformanceProfile": "gaming",
+                },
+            }
+        ),
+        encoding="utf-8",
+    )
+    calls = []
+    assert (
+        choices_mod.apply_system_choices(
+            root,
+            ALLOWLIST,
+            runner=lambda argv: calls.append(argv) or 0,
+            offline=False,
+            cpuinfo_path=cpuinfo,
+        )
+        is None
+    )
+    # Installs CPU microcode, never invokes pacman for scx-scheds, and does not enable scx_loader.
+    assert calls == [["arch-chroot", str(root.resolve()), "pacman", "-S", "--noconfirm", "--needed", "intel-ucode"]]
+    assert (root / "etc/hornero/default-perf-profile").read_text(encoding="utf-8") == "gaming\n"
+    perf_json = json.loads((root / "etc/hornero/performance-profile.json").read_text(encoding="utf-8"))
+    assert perf_json["profile"] == "gaming"
+    assert perf_json["powerProfile"] == "performance"
+    assert perf_json["systemdSlice"] == "app-games.slice"
+    assert not (root / "etc/scx_loader.toml").exists()
+    assert not (root / "etc/systemd/system/multi-user.target.wants/scx_loader.service").exists()
+
+    # Does not overwrite an existing default-perf-profile.
+    (root / "etc/hornero/default-perf-profile").write_text("balanced\n", encoding="utf-8")
+    choices_mod.apply_system_choices(
+        root, ALLOWLIST, runner=lambda _argv: 0, offline=True, cpuinfo_path=cpuinfo
+    )
+    assert (root / "etc/hornero/default-perf-profile").read_text(encoding="utf-8") == "balanced\n"
+
+
+def test_absent_plan_desktop_profile_does_not_write_default_perf_profile(tmp_path):
+    root = _root(tmp_path)
+    (root / "usr/lib/hornero/system-profile.json").write_text(
+        json.dumps({"edition": {"edition": "desktop"}}), encoding="utf-8"
+    )
+    assert (
+        choices_mod.apply_system_choices(
+            root, ALLOWLIST, runner=lambda _argv: 0, offline=True
+        )
+        is None
+    )
+    assert not (root / "etc/hornero/default-perf-profile").exists()
+
+
+def test_starter_nest_themes_and_presets_allowlisted():
+    for theme, preset in (
+        ("hornero-signal-night", "cockpit"),
+        ("hornero-signal-alabaster", "hornero-left"),
+        ("jacaranda", "dock-bottom"),
+        ("hornero-signal-night", "cockpit-clear"),
+    ):
+        assert plan_mod.validate_selection(
+            _selection(appearance={"theme": theme, "shellPreset": preset}),
+            ALLOWLIST,
+        ) == []
 
 
 def test_selection_writes_plan_and_is_consumed(tmp_path):

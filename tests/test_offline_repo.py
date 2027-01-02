@@ -54,10 +54,58 @@ def test_package_union_covers_every_selectable_package():
     )
     for leaf in _leaves(netinstall["groups"]):
         expected.update(leaf.get("packages") or [])
-    assert set(packages) == {p for p in expected if not p.startswith("hornero")}
-    # Netinstall-only leaves are covered too, Hornero-local ones excluded.
+    lock = yaml.safe_load((ROOT / "installer.lock.yaml").read_text())
+    local_aur = set((lock.get("aur") or {}).get("packages") or {}) | {"witty-bin", "libcava"}
+    assert set(packages) == {
+        p for p in expected if not p.startswith("hornero") and p not in local_aur
+    }
+    # Netinstall-only leaves are covered too, Hornero-local and pinned AUR ones excluded.
     assert "ardour" in packages and "blender" in packages
     assert not any(p.startswith("hornero") for p in packages)
+    assert "witty-bin" not in packages
+    assert "libcava" not in packages
+
+
+def test_package_union_excludes_lock_aur_packages_and_fallback(tmp_path):
+    compositions = tmp_path / "compositions.json"
+    compositions.write_text(
+        json.dumps(
+            {
+                "options": [
+                    {
+                        "id": "desktop-hyprland",
+                        "packages": [
+                            "base",
+                            "hornero-shell",
+                            "witty-bin",
+                            "libcava",
+                            "custom-aur-tool",
+                        ],
+                    }
+                ]
+            }
+        ),
+        encoding="utf-8",
+    )
+    netinstall = tmp_path / "netinstall.conf"
+    netinstall.write_text(
+        "groups:\n"
+        "  - name: Extras\n"
+        "    packages: [ardour, custom-aur-tool]\n",
+        encoding="utf-8",
+    )
+    lock = tmp_path / "installer.lock.yaml"
+    lock.write_text(
+        "aur:\n  packages:\n    custom-aur-tool:\n      version: 1.0.0-1\n",
+        encoding="utf-8",
+    )
+    assert build_mod.package_union(compositions, netinstall, lock) == ["ardour", "base"]
+    # Without a lock file, fallback still excludes witty-bin, libcava, and hornero*.
+    assert build_mod.package_union(compositions, netinstall, tmp_path / "missing.yaml") == [
+        "ardour",
+        "base",
+        "custom-aur-tool",
+    ]
 
 
 def _repo(tmp_path: Path) -> Path:

@@ -249,8 +249,13 @@ mandatoryServices:
   - sddm.service
 themes:
   - hornero-signal-night
+  - hornero-signal-alabaster
+  - jacaranda
 shellPresets:
   - cockpit
+  - hornero-left
+  - dock-bottom
+  - cockpit-clear
 editions:
   desktop:
     title: HorneroOS Desktop

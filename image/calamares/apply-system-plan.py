@@ -414,7 +414,7 @@ def build_plan(selection: dict, allowlist: dict) -> dict:
     perf_entry = perf_map.get(perf_id) or {}
 
     if selection.get("developerCapability") is True:
-        for dev_pkg in ("base-devel", "git", "gdb", "strace"):
+        for dev_pkg in ("base-devel", "git", "gdb", "strace", "podman", "distrobox"):
             if dev_pkg not in packages:
                 packages.append(dev_pkg)
 

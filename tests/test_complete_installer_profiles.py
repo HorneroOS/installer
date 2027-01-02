@@ -30,7 +30,7 @@ def test_default_install_configures_zram_and_planned_installs_cpu_ucode(tmp_path
     cpuinfo.write_text("vendor_id\t: AuthenticAMD\n", encoding="utf-8")
     ran: list[list[str]] = []
 
-    # Default install (no plan): writes zram-generator.conf without running pacman
+    # Default install (no plan, online): writes zram-generator.conf and installs CPU microcode
     result = choices_mod.apply_system_choices(
         tmp_path,
         allowlist,
@@ -39,12 +39,27 @@ def test_default_install_configures_zram_and_planned_installs_cpu_ucode(tmp_path
         cpuinfo_path=cpuinfo,
     )
     assert result is None
-    assert ran == []
+    assert any("amd-ucode" in cmd for cmd in ran)
     zram = tmp_path / "etc/systemd/zram-generator.conf"
     assert zram.is_file()
     assert "[zram0]" in zram.read_text(encoding="utf-8")
 
+    # Default install (no plan, offline): skips CPU microcode
+    ran_offline: list[list[str]] = []
+    assert (
+        choices_mod.apply_system_choices(
+            tmp_path,
+            allowlist,
+            runner=lambda argv: (ran_offline.append(argv), 0)[1],
+            offline=True,
+            cpuinfo_path=cpuinfo,
+        )
+        is None
+    )
+    assert ran_offline == []
+
     # Planned install (online): installs matching CPU microcode
+    ran.clear()
     plan_path = tmp_path / "usr/lib/hornero/installation-plan.json"
     plan_path.parent.mkdir(parents=True)
     plan_path.write_text(

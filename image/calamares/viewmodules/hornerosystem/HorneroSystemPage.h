@@ -39,12 +39,15 @@ private:
     QComboBox* m_perfProfile;
     QLabel* m_perfDescription;
 
+    QCheckBox* m_wsMinimal;
+    QCheckBox* m_wsEveryday;
+    QCheckBox* m_wsWorkProductivity;
     QCheckBox* m_wsSoftwareDev;
     QCheckBox* m_wsAiNative;
     QCheckBox* m_wsCreativeStudio;
     QCheckBox* m_wsMusicAudio;
     QCheckBox* m_wsGaming;
-    QCheckBox* m_wsEveryday;
+    QCheckBox* m_wsEducationResearch;
 
     QCheckBox* m_extBase;
     QCheckBox* m_extDeveloper;

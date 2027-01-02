@@ -162,7 +162,14 @@ def test_every_package_comes_from_the_pinned_catalogue():
 
 def test_aur_only_packages_never_offered():
     packages = set(_all_packages(_doc()["groups"]))
-    assert not packages & {"bottles", "vkbasalt", "lib32-vkbasalt"}
+    assert not packages & {"bottles", "vkbasalt", "lib32-vkbasalt", "lib32-gst-plugins-base"}
+
+
+def test_developer_capability_includes_podman_and_distrobox():
+    doc = _doc()
+    caps = next(g for g in doc["groups"] if g["name"] == "Capabilities")
+    dev = next(s for s in caps["subgroups"] if "Developer" in s["name"])
+    assert {"base-devel", "git", "gdb", "strace", "podman", "distrobox"} <= set(dev["packages"])
 
 
 def test_proprietary_items_have_no_checkable_parent():

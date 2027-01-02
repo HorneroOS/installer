@@ -41,6 +41,7 @@ import yaml
 
 ALLOWLIST_PATH = Path(__file__).with_name("system-allowlist.yaml")
 PLAN_REL = Path("usr/lib/hornero/installation-plan.json")
+SYSTEM_PROFILE_REL = Path("usr/lib/hornero/system-profile.json")
 BOOT_CONFIRM_UNIT_REL = Path("usr/lib/systemd/system/hornero-boot-confirm.service")
 BOOT_CONFIRM_WANTS_REL = Path(
     "etc/systemd/system/graphical.target.wants/hornero-boot-confirm.service"
@@ -656,6 +657,84 @@ def apply_grub_saved_entry(root: Path, plan: dict, allowlist: dict, runner=_run)
     return True
 
 
+def apply_default_performance_profile_from_system_profile(
+    root: Path,
+    allowlist: dict,
+) -> dict | None:
+    """Persist an edition's default performance profile on standard (no-plan) installs.
+
+    Reads ``<root>/usr/lib/hornero/system-profile.json``. When the installed
+    edition declares ``defaultPerformanceProfile`` (or is the ``gaming``
+    edition) and ``/etc/hornero/default-perf-profile`` does not already exist,
+    writes ``/etc/hornero/default-perf-profile`` and
+    ``/etc/hornero/performance-profile.json`` without invoking pacman or
+    enabling ``scx_loader.service``.
+    """
+    _reject_symlink_components(root, SYSTEM_PROFILE_REL)
+    profile_path = root / SYSTEM_PROFILE_REL
+    if not profile_path.is_file():
+        return None
+    try:
+        profile_doc = json.loads(profile_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return None
+    if not isinstance(profile_doc, dict):
+        return None
+
+    edition_obj = profile_doc.get("edition")
+    perf_id: str | None = None
+    edition_id: str | None = None
+    if isinstance(edition_obj, dict):
+        raw_perf = edition_obj.get("defaultPerformanceProfile")
+        if isinstance(raw_perf, str) and raw_perf:
+            perf_id = raw_perf
+        raw_ed = edition_obj.get("edition")
+        if isinstance(raw_ed, str) and raw_ed:
+            edition_id = raw_ed
+    elif isinstance(edition_obj, str) and edition_obj:
+        edition_id = edition_obj
+
+    if perf_id is None:
+        raw_top = profile_doc.get("defaultPerformanceProfile")
+        if isinstance(raw_top, str) and raw_top:
+            perf_id = raw_top
+    if perf_id is None and edition_id == "gaming":
+        editions_map = allowlist.get("editions") or {}
+        perf_id = str(
+            (editions_map.get("gaming") or {}).get("defaultPerformanceProfile")
+            or "gaming"
+        )
+    if not perf_id:
+        return None
+
+    perf_map = allowlist.get("performanceProfiles") or {}
+    perf_entry = perf_map.get(perf_id)
+    if not isinstance(perf_entry, dict):
+        return None
+
+    _reject_symlink_components(root, PERF_STATE_REL)
+    _reject_symlink_components(root, PERF_DEFAULT_REL)
+    default_file = root / PERF_DEFAULT_REL
+    if default_file.exists():
+        return None
+
+    payload = {
+        "schemaVersion": 1,
+        "profile": perf_id,
+        "scxScheduler": perf_entry.get("scxScheduler"),
+        "powerProfile": perf_entry.get("powerProfile", "balanced"),
+        "systemdSlice": perf_entry.get("systemdSlice", "user.slice"),
+        "requiresRebootForEac": bool(perf_entry.get("requiresRebootForEac", False)),
+    }
+    state_file = root / PERF_STATE_REL
+    state_file.parent.mkdir(parents=True, exist_ok=True)
+    state_file.write_text(
+        json.dumps(payload, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+    )
+    default_file.write_text(f"{perf_id}\n", encoding="utf-8")
+    return payload
+
+
 def install_developer_capability(
     root: Path,
     plan: dict,
@@ -669,7 +748,7 @@ def install_developer_capability(
     selection = plan.get("selection") or {}
     if selection.get("developerCapability") is not True:
         return []
-    dev_pkgs = ["base-devel", "git", "gdb", "strace"]
+    dev_pkgs = ["base-devel", "git", "gdb", "strace", "podman", "distrobox"]
     argv = ["arch-chroot", str(root), "pacman", "-S", "--noconfirm", "--needed", *dev_pkgs]
     if runner(argv) != 0:
         raise RuntimeError("developer capability transaction failed")
@@ -695,6 +774,8 @@ def apply_system_choices(
         configure_zram(root)
         if (root / "etc/snapper/configs/root").is_file():
             configure_boot_trial_rollback(root, enabled=True)
+        install_cpu_ucode(root, offline=offline, cpuinfo_path=cpuinfo_path, runner=runner)
+        apply_default_performance_profile_from_system_profile(root, allowlist)
         return None
     for component in (root / "etc/default/grub",):
         try:

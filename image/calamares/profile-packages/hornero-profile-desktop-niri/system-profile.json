@@ -13,6 +13,28 @@
     "optionalIntegrations": [],
     "optionalPackages": [],
     "packageProvenance": {
+      "bluez": {
+        "installMethod": "pacman-repository",
+        "licenseClass": "open-source",
+        "licenses": [
+          "GPL-2.0-or-later"
+        ],
+        "optional": false,
+        "source": "arch-extra",
+        "sourceUrl": "https://archlinux.org/packages/extra/x86_64/bluez/",
+        "support": "supported"
+      },
+      "bluez-utils": {
+        "installMethod": "pacman-repository",
+        "licenseClass": "open-source",
+        "licenses": [
+          "GPL-2.0-or-later"
+        ],
+        "optional": false,
+        "source": "arch-extra",
+        "sourceUrl": "https://archlinux.org/packages/extra/x86_64/bluez-utils/",
+        "support": "supported"
+      },
       "pipewire": {
         "installMethod": "pacman-repository",
         "licenseClass": "open-source",
@@ -23,7 +45,7 @@
         "optional": false,
         "source": "arch-extra",
         "sourceUrl": "https://archlinux.org/packages/extra/x86_64/pipewire/",
-        "support": "planned"
+        "support": "supported"
       },
       "pipewire-alsa": {
         "installMethod": "pacman-repository",
@@ -34,7 +56,7 @@
         "optional": false,
         "source": "arch-extra",
         "sourceUrl": "https://archlinux.org/packages/extra/x86_64/pipewire-alsa/",
-        "support": "planned"
+        "support": "supported"
       },
       "pipewire-audio": {
         "installMethod": "pacman-repository",
@@ -45,7 +67,7 @@
         "optional": false,
         "source": "arch-extra",
         "sourceUrl": "https://archlinux.org/packages/extra/x86_64/pipewire-audio/",
-        "support": "planned"
+        "support": "supported"
       },
       "pipewire-pulse": {
         "installMethod": "pacman-repository",
@@ -56,7 +78,7 @@
         "optional": false,
         "source": "arch-extra",
         "sourceUrl": "https://archlinux.org/packages/extra/x86_64/pipewire-pulse/",
-        "support": "planned"
+        "support": "supported"
       },
       "wireplumber": {
         "installMethod": "pacman-repository",
@@ -67,7 +89,7 @@
         "optional": false,
         "source": "arch-extra",
         "sourceUrl": "https://archlinux.org/packages/extra/x86_64/wireplumber/",
-        "support": "planned"
+        "support": "supported"
       }
     },
     "packageSets": [
@@ -151,5 +173,5 @@
   },
   "kind": "InstalledProfile",
   "profilePackage": "hornero-profile-desktop-niri",
-  "sourceRevision": "c45f85c3831983833cfd71b8d4cd471eea11a3d7"
+  "sourceRevision": "8fce38819f9c3cdb63f0e13830eccb4353f53852"
 }

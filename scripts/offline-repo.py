@@ -18,9 +18,26 @@ from pathlib import Path
 
 import yaml
 
+ROOT = Path(__file__).resolve().parents[1]
+LOCK_PATH = ROOT / "installer.lock.yaml"
 DB_NAME = "hornero-offline.db.tar.gz"
 MANIFEST_NAME = "offline-manifest.json"
 LOCAL_PREFIX = "hornero"
+FALLBACK_LOCAL_PACKAGES = frozenset({"witty-bin", "libcava"})
+
+
+def local_aur_packages(lock_path: Path | None = LOCK_PATH) -> set[str]:
+    """Package names built locally into hornero-installer (not Arch repos)."""
+    packages = set(FALLBACK_LOCAL_PACKAGES)
+    if lock_path is not None and lock_path.is_file():
+        lock = yaml.safe_load(lock_path.read_text(encoding="utf-8")) or {}
+        aur_pkgs = (lock.get("aur") or {}).get("packages") or {}
+        if isinstance(aur_pkgs, dict):
+            packages.update(str(name) for name in aur_pkgs)
+        alt_pkgs = lock.get("aurPackages")
+        if isinstance(alt_pkgs, dict):
+            packages.update(str(name) for name in alt_pkgs)
+    return packages
 
 
 def _netinstall_leaves(items):
@@ -31,7 +48,11 @@ def _netinstall_leaves(items):
             yield item
 
 
-def package_union(compositions_path: Path, netinstall_path: Path) -> list[str]:
+def package_union(
+    compositions_path: Path,
+    netinstall_path: Path,
+    lock_path: Path | None = LOCK_PATH,
+) -> list[str]:
     compositions = json.loads(compositions_path.read_text(encoding="utf-8"))
     packages: set[str] = set()
     for option in compositions["options"]:
@@ -39,7 +60,12 @@ def package_union(compositions_path: Path, netinstall_path: Path) -> list[str]:
     netinstall = yaml.safe_load(netinstall_path.read_text(encoding="utf-8"))
     for leaf in _netinstall_leaves(netinstall["groups"]):
         packages.update(leaf.get("packages") or [])
-    return sorted(p for p in packages if not p.startswith(LOCAL_PREFIX))
+    local_packages = local_aur_packages(lock_path)
+    return sorted(
+        p
+        for p in packages
+        if not p.startswith(LOCAL_PREFIX) and p not in local_packages
+    )
 
 
 def write_manifest(repo_dir: Path, snapshot: str) -> dict:
@@ -107,6 +133,7 @@ def main(argv: list[str] | None = None) -> int:
     pkg = sub.add_parser("packages")
     pkg.add_argument("--compositions", type=Path, required=True)
     pkg.add_argument("--netinstall", type=Path, required=True)
+    pkg.add_argument("--lock", type=Path, default=LOCK_PATH)
     man = sub.add_parser("manifest")
     man.add_argument("--repo-dir", type=Path, required=True)
     man.add_argument("--snapshot", required=True)
@@ -116,7 +143,11 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     try:
         if args.command == "packages":
-            print("\n".join(package_union(args.compositions, args.netinstall)))
+            print(
+                "\n".join(
+                    package_union(args.compositions, args.netinstall, args.lock)
+                )
+            )
         elif args.command == "manifest":
             manifest = write_manifest(args.repo_dir, args.snapshot)
             print(
